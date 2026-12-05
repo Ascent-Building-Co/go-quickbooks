@@ -59,3 +59,32 @@ func TestHasCode(t *testing.T) {
 	assert.True(t, e.Failure.Fault.HasCode("2080"))
 	assert.False(t, Fault{}.HasCode("2080"))
 }
+
+// The message names each fault's code, and its element when it has one: a
+// log line is then enough to tell faults apart.
+func TestAPIErrorMessageNamesTheFaultCode(t *testing.T) {
+	e := &APIError{StatusCode: http.StatusBadRequest, IntuitTID: "tid-1", Failure: &Failure{Fault: Fault{Error: []FaultError{
+		{Message: "Stale Object Error", Detail: "Stale Object Error : You and Craig were working on this", Code: "5010"},
+		{Message: "Length exceeds limit", Detail: "Length of the field exceeds 21 chars", Code: "2050", Element: "firstname"},
+		{Message: "Request has invalid or unsupported property", Code: "2010"},
+		{Message: "No code here"},
+		{Message: "An element and no code", Element: "postalcode"},
+		{Code: "6000"},
+	}}}}
+
+	assert.Equal(t, "quickbooks API error: status 400: "+
+		"Stale Object Error : You and Craig were working on this (code 5010); "+
+		"Length of the field exceeds 21 chars (code 2050, element firstname); "+
+		"Request has invalid or unsupported property (code 2010); "+
+		"No code here; "+
+		"An element and no code (element postalcode); "+
+		"error code 6000"+
+		" (intuit_tid tid-1)", e.Error())
+}
+
+func TestRateLimitErrorMessageNamesTheFaultCode(t *testing.T) {
+	e := RateLimitError{APIError: *faultError("3001"), RetryAfter: "60"}
+	e.StatusCode = http.StatusTooManyRequests
+
+	assert.Equal(t, "rate limit error: status 429, m (code 3001), retry after 60", e.Error())
+}

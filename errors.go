@@ -43,6 +43,32 @@ type Fault struct {
 	Type  string       `json:"type" xml:"type,attr"`
 }
 
+// text is the error for a person to read: its detail, or failing that its
+// message, followed by its code and element.
+func (e FaultError) text() string {
+	text := e.Detail
+	if text == "" {
+		text = e.Message
+	}
+	if text == "" {
+		if e.Code == "" {
+			return ""
+		}
+		return "error code " + e.Code
+	}
+	var about []string
+	if e.Code != "" {
+		about = append(about, "code "+e.Code)
+	}
+	if e.Element != "" {
+		about = append(about, "element "+e.Element)
+	}
+	if len(about) == 0 {
+		return text
+	}
+	return text + " (" + strings.Join(about, ", ") + ")"
+}
+
 // HasCode reports whether any error in the fault has the code.
 func (f Fault) HasCode(code string) bool {
 	for _, e := range f.Error {
@@ -128,13 +154,8 @@ func (e *APIError) messages() []string {
 
 	messages := make([]string, 0, len(e.Failure.Fault.Error))
 	for _, item := range e.Failure.Fault.Error {
-		switch {
-		case item.Detail != "":
-			messages = append(messages, item.Detail)
-		case item.Message != "":
-			messages = append(messages, item.Message)
-		case item.Code != "":
-			messages = append(messages, "error code "+item.Code)
+		if text := item.text(); text != "" {
+			messages = append(messages, text)
 		}
 	}
 
