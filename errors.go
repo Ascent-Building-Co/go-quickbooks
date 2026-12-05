@@ -17,9 +17,40 @@ var (
 	ErrTokenSourceNil    = errors.New("token source is required")
 )
 
+// Kinds of fault a caller may want to act on. Match them with errors.Is
+// against any error this package returns; the *APIError is still reachable
+// with errors.As.
+var (
+	// ErrNotFound: QuickBooks has no such object.
+	ErrNotFound = errors.New("quickbooks: object not found")
+	// ErrStaleObject: the SyncToken sent is no longer the object's. It
+	// changed after it was read, and nothing was written.
+	ErrStaleObject = errors.New("quickbooks: stale object")
+)
+
+// Fault codes QuickBooks returns, as FaultError.Code.
+const (
+	// CodeObjectNotFound is "Object Not Found".
+	CodeObjectNotFound = "610"
+	// CodeInvalidProperty is "Request has invalid or unsupported property".
+	CodeInvalidProperty = "2010"
+	// CodeStaleObject is "Stale Object Error", answered with status 400.
+	CodeStaleObject = "5010"
+)
+
 type Fault struct {
 	Error []FaultError `json:"Error" xml:"Error"`
 	Type  string       `json:"type" xml:"type,attr"`
+}
+
+// HasCode reports whether any error in the fault has the code.
+func (f Fault) HasCode(code string) bool {
+	for _, e := range f.Error {
+		if e.Code == code {
+			return true
+		}
+	}
+	return false
 }
 
 type FaultError struct {
@@ -51,6 +82,23 @@ type APIError struct {
 	Failure    *Failure
 	Headers    http.Header
 	IntuitTID  string
+}
+
+// HasCode reports whether any error in the response's fault has the code.
+func (e *APIError) HasCode(code string) bool {
+	return e != nil && e.Failure != nil && e.Failure.Fault.HasCode(code)
+}
+
+// Is makes errors.Is(err, ErrStaleObject) and errors.Is(err, ErrNotFound)
+// true for the faults that mean them.
+func (e *APIError) Is(target error) bool {
+	switch target {
+	case ErrStaleObject:
+		return e.HasCode(CodeStaleObject)
+	case ErrNotFound:
+		return e.HasCode(CodeObjectNotFound)
+	}
+	return false
 }
 
 func (e *APIError) Error() string {

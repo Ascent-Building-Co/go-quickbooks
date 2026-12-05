@@ -182,7 +182,18 @@ doc, err := quickbooks.Discovery(ctx, nil, quickbooks.DiscoveryEndpointProductio
 
 ## Error handling
 
-All API errors are returned as `*quickbooks.APIError`. Use `errors.As` to inspect them:
+All API errors are returned as `*quickbooks.APIError`. The faults a caller most often acts on are matched with `errors.Is`, with no fault code in sight:
+
+```go
+switch {
+case errors.Is(err, quickbooks.ErrStaleObject):
+    // the SyncToken is out of date: read the object again and retry
+case errors.Is(err, quickbooks.ErrNotFound):
+    // QuickBooks has no such object
+}
+```
+
+For any other fault, `apiErr.HasCode("6000")` asks for a code, and `errors.As` gives the whole error:
 
 ```go
 var apiErr *quickbooks.APIError
