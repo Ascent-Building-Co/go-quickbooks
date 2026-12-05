@@ -111,7 +111,7 @@ type creditMemoQueryEnvelope struct {
 
 func (s *CreditMemoService) Get(ctx context.Context, id string, opts ...RequestOption) (*CreditMemo, error) {
 	var out creditMemoEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "creditmemo/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "creditmemo", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.CreditMemo, nil

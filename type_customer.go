@@ -95,7 +95,7 @@ type customerQueryEnvelope struct {
 
 func (s *CustomerService) Get(ctx context.Context, id string, opts ...RequestOption) (*Customer, error) {
 	var out customerEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "customer/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "customer", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.Customer, nil

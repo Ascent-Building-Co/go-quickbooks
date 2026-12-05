@@ -78,7 +78,7 @@ type timeActivityQueryEnvelope struct {
 
 func (s *TimeActivityService) Get(ctx context.Context, id string, opts ...RequestOption) (*TimeActivity, error) {
 	var out timeActivityEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "timeactivity/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "timeactivity", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.TimeActivity, nil

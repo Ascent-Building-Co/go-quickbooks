@@ -100,7 +100,7 @@ type vendorQueryEnvelope struct {
 
 func (s *VendorService) Get(ctx context.Context, id string, opts ...RequestOption) (*Vendor, error) {
 	var out vendorEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "vendor/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "vendor", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.Vendor, nil

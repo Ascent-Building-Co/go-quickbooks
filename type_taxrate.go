@@ -65,7 +65,7 @@ type taxRateQueryEnvelope struct {
 
 func (s *TaxRateService) Get(ctx context.Context, id string, opts ...RequestOption) (*TaxRate, error) {
 	var out taxRateEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "taxrate/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "taxrate", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.TaxRate, nil

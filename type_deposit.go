@@ -105,7 +105,7 @@ type depositQueryEnvelope struct {
 
 func (s *DepositService) Get(ctx context.Context, id string, opts ...RequestOption) (*Deposit, error) {
 	var out depositEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "deposit/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "deposit", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.Deposit, nil

@@ -58,7 +58,7 @@ type departmentQueryEnvelope struct {
 
 func (s *DepartmentService) Get(ctx context.Context, id string, opts ...RequestOption) (*Department, error) {
 	var out departmentEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "department/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "department", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.Department, nil

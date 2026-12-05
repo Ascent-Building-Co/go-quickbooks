@@ -67,7 +67,7 @@ type termQueryEnvelope struct {
 
 func (s *TermService) Get(ctx context.Context, id string, opts ...RequestOption) (*Term, error) {
 	var out termEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "term/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "term", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.Term, nil

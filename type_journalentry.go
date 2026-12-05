@@ -109,7 +109,7 @@ type journalEntryQueryEnvelope struct {
 
 func (s *JournalEntryService) Get(ctx context.Context, id string, opts ...RequestOption) (*JournalEntry, error) {
 	var out journalEntryEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "journalentry/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "journalentry", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.JournalEntry, nil

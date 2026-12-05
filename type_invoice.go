@@ -146,7 +146,7 @@ type invoiceQueryEnvelope struct {
 
 func (s *InvoiceService) Get(ctx context.Context, id string, opts ...RequestOption) (*Invoice, error) {
 	var out invoiceEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "invoice/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "invoice", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.Invoice, nil

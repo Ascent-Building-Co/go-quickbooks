@@ -80,7 +80,7 @@ type inventoryAdjustmentQueryEnvelope struct {
 
 func (s *InventoryAdjustmentService) Get(ctx context.Context, id string, opts ...RequestOption) (*InventoryAdjustment, error) {
 	var out inventoryAdjustmentEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "inventoryadjustment/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "inventoryadjustment", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.InventoryAdjustment, nil

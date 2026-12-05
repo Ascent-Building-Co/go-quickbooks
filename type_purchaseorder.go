@@ -102,7 +102,7 @@ type purchaseOrderQueryEnvelope struct {
 
 func (s *PurchaseOrderService) Get(ctx context.Context, id string, opts ...RequestOption) (*PurchaseOrder, error) {
 	var out purchaseOrderEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "purchaseorder/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "purchaseorder", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.PurchaseOrder, nil

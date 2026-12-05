@@ -66,7 +66,7 @@ type accountQueryEnvelope struct {
 
 func (s *AccountService) Get(ctx context.Context, id string, opts ...RequestOption) (*Account, error) {
 	var out accountEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "account/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "account", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.Account, nil

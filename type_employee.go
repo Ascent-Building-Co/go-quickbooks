@@ -76,7 +76,7 @@ type employeeQueryEnvelope struct {
 
 func (s *EmployeeService) Get(ctx context.Context, id string, opts ...RequestOption) (*Employee, error) {
 	var out employeeEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "employee/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "employee", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.Employee, nil

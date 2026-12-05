@@ -87,7 +87,7 @@ type paymentQueryEnvelope struct {
 
 func (s *PaymentService) Get(ctx context.Context, id string, opts ...RequestOption) (*Payment, error) {
 	var out paymentEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "payment/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "payment", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.Payment, nil

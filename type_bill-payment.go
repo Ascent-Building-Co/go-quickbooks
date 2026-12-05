@@ -95,7 +95,7 @@ type billPaymentQueryEnvelope struct {
 
 func (s *BillPaymentService) Get(ctx context.Context, id string, opts ...RequestOption) (*BillPayment, error) {
 	var out billPaymentEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "billpayment/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "billpayment", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.BillPayment, nil

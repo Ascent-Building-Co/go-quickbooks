@@ -58,7 +58,7 @@ type classQueryEnvelope struct {
 
 func (s *ClassService) Get(ctx context.Context, id string, opts ...RequestOption) (*Class, error) {
 	var out classEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "class/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "class", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.Class, nil

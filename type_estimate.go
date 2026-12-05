@@ -126,7 +126,7 @@ type estimateQueryEnvelope struct {
 
 func (s *EstimateService) Get(ctx context.Context, id string, opts ...RequestOption) (*Estimate, error) {
 	var out estimateEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "estimate/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "estimate", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.Estimate, nil

@@ -119,7 +119,7 @@ type itemQueryEnvelope struct {
 
 func (s *ItemService) Get(ctx context.Context, id string, opts ...RequestOption) (*Item, error) {
 	var out itemEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "item/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "item", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.Item, nil

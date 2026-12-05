@@ -2,7 +2,10 @@ package quickbooks
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"io"
+	"net/http"
 	"net/url"
 	"time"
 
@@ -226,6 +229,23 @@ type companyService struct {
 
 func (s companyService) doJSON(ctx context.Context, method, path string, query url.Values, payload any, out any, opts ...RequestOption) error {
 	return s.company.doJSON(ctx, method, path, query, payload, out, opts...)
+}
+
+// getByID reads the object of one type with the given id, as GET <path>/<id>.
+//
+// QuickBooks answers a read of an id it doesn't have with fault 2010,
+// "Request has invalid or unsupported property", not the documented 610.
+// That was seen for Customer in a sandbox on 2026-12-05 and is assumed of
+// every type, since they share the endpoint's shape. A read by id sends
+// nothing but the id, so here that fault is ErrNotFound. The *APIError
+// stays reachable with errors.As.
+func (s companyService) getByID(ctx context.Context, path, id string, out any, opts ...RequestOption) error {
+	err := s.doJSON(ctx, http.MethodGet, path+"/"+id, nil, nil, out, opts...)
+	var apiErr *APIError
+	if errors.As(err, &apiErr) && apiErr.HasCode(CodeInvalidProperty) {
+		return fmt.Errorf("%w: %w", ErrNotFound, err)
+	}
+	return err
 }
 
 func (s companyService) doBytes(ctx context.Context, method, path string, query url.Values, contentType string, opts ...RequestOption) ([]byte, error) {

@@ -56,7 +56,7 @@ type transferQueryEnvelope struct {
 
 func (s *TransferService) Get(ctx context.Context, id string, opts ...RequestOption) (*Transfer, error) {
 	var out transferEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "transfer/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "transfer", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.Transfer, nil

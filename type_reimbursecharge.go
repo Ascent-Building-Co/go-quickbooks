@@ -92,7 +92,7 @@ type reimburseChargeQueryEnvelope struct {
 
 func (s *ReimburseChargeService) Get(ctx context.Context, id string, opts ...RequestOption) (*ReimburseCharge, error) {
 	var out reimburseChargeEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "reimbursecharge/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "reimbursecharge", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.ReimburseCharge, nil

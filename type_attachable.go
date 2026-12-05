@@ -110,7 +110,7 @@ type attachableUploadEnvelope struct {
 
 func (s *AttachableService) Get(ctx context.Context, id string, opts ...RequestOption) (*Attachable, error) {
 	var out attachableEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "attachable/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "attachable", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.Attachable, nil

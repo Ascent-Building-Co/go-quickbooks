@@ -56,7 +56,7 @@ type companyCurrencyQueryEnvelope struct {
 
 func (s *CompanyCurrencyService) Get(ctx context.Context, id string, opts ...RequestOption) (*CompanyCurrency, error) {
 	var out companyCurrencyEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "companycurrency/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "companycurrency", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.CompanyCurrency, nil

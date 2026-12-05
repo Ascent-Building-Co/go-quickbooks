@@ -193,6 +193,8 @@ case errors.Is(err, quickbooks.ErrNotFound):
 }
 ```
 
+A `Get` of an id QuickBooks doesn't have is `ErrNotFound`. QuickBooks answers it with fault 2010, "Request has invalid or unsupported property", not the documented 610; both are recognised there.
+
 For any other fault, `apiErr.HasCode("6000")` asks for a code, and `errors.As` gives the whole error:
 
 ```go

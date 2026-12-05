@@ -90,7 +90,7 @@ type vendorCreditQueryEnvelope struct {
 
 func (s *VendorCreditService) Get(ctx context.Context, id string, opts ...RequestOption) (*VendorCredit, error) {
 	var out vendorCreditEnvelope
-	if err := s.doJSON(ctx, http.MethodGet, "vendorcredit/"+id, nil, nil, &out, opts...); err != nil {
+	if err := s.getByID(ctx, "vendorcredit", id, &out, opts...); err != nil {
 		return nil, err
 	}
 	return &out.VendorCredit, nil
