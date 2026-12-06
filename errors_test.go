@@ -1,12 +1,14 @@
 package quickbooks
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"golang.org/x/oauth2"
 )
 
 func faultError(codes ...string) *APIError {
@@ -88,3 +90,60 @@ func TestRateLimitErrorMessageNamesTheFaultCode(t *testing.T) {
 
 	assert.Equal(t, "rate limit error: status 429, m (code 3001), retry after 60", e.Error())
 }
+
+func TestRefusedFaults(t *testing.T) {
+	assert.ErrorIs(t, faultError(CodeInvalidLength), ErrRefused)
+	assert.ErrorIs(t, fmt.Errorf("update customer 11: %w", faultError("6000", CodeInvalidLength)), ErrRefused)
+
+	// A stale or missing object is its own kind, whatever else is said.
+	assert.NotErrorIs(t, faultError(CodeStaleObject), ErrRefused)
+	assert.NotErrorIs(t, faultError(CodeObjectNotFound), ErrRefused)
+	assert.NotErrorIs(t, faultError(CodeInvalidLength, CodeStaleObject), ErrRefused)
+	assert.NotErrorIs(t, faultError(CodeInvalidLength, CodeObjectNotFound), ErrRefused)
+
+	// A code not known to be a refusal is no kind: a read of a missing id
+	// answers 2010, and 6000 covers many things.
+	assert.NotErrorIs(t, faultError(CodeInvalidProperty), ErrRefused)
+	assert.NotErrorIs(t, faultError("6000"), ErrRefused)
+	assert.NotErrorIs(t, &APIError{StatusCode: http.StatusBadRequest, Body: "no fault"}, ErrRefused)
+	var none *APIError
+	assert.False(t, none.Is(ErrRefused))
+}
+
+func TestUnauthorized(t *testing.T) {
+	assert.ErrorIs(t, &APIError{StatusCode: http.StatusUnauthorized}, ErrUnauthorized)
+	assert.ErrorIs(t, fmt.Errorf("get customer 11: %w", &APIError{StatusCode: http.StatusUnauthorized}), ErrUnauthorized)
+	assert.NotErrorIs(t, &APIError{StatusCode: http.StatusForbidden}, ErrUnauthorized)
+	assert.NotErrorIs(t, faultError(CodeInvalidLength), ErrUnauthorized)
+	var none *APIError
+	assert.False(t, none.Is(ErrUnauthorized))
+}
+
+// A refresh token that is revoked or expired fails the token fetch with
+// invalid_grant. Nothing but a new consent mends it.
+func TestTokenErrorIsUnauthorizedForAnInvalidGrant(t *testing.T) {
+	revoked := &oauth2.RetrieveError{ErrorCode: "invalid_grant"}
+	err := tokenError(fmt.Errorf("oauth2: %w", revoked))
+	assert.ErrorIs(t, err, ErrUnauthorized)
+	var got *oauth2.RetrieveError
+	assert.True(t, errors.As(err, &got))
+	assert.Same(t, revoked, got)
+
+	assert.NotErrorIs(t, tokenError(&oauth2.RetrieveError{ErrorCode: "invalid_client"}), ErrUnauthorized)
+	plain := errors.New("dial tcp: timeout")
+	assert.NotErrorIs(t, tokenError(plain), ErrUnauthorized)
+	assert.ErrorIs(t, tokenError(plain), plain)
+}
+
+// The token fetch of a request is where a revoked grant shows.
+func TestARequestWithARevokedGrantIsUnauthorized(t *testing.T) {
+	client, err := NewClient(WithBaseURL("http://127.0.0.1:1/v3/company"), WithNoRateLimiting())
+	assert.NoError(t, err)
+	company := client.Company("123", failingTokens{&oauth2.RetrieveError{ErrorCode: "invalid_grant"}})
+	_, err = company.Customers().Get(context.Background(), "11")
+	assert.ErrorIs(t, err, ErrUnauthorized)
+}
+
+type failingTokens struct{ err error }
+
+func (f failingTokens) Token() (*oauth2.Token, error) { return nil, f.err }

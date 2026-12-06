@@ -190,8 +190,14 @@ case errors.Is(err, quickbooks.ErrStaleObject):
     // the SyncToken is out of date: read the object again and retry
 case errors.Is(err, quickbooks.ErrNotFound):
     // QuickBooks has no such object
+case errors.Is(err, quickbooks.ErrRefused):
+    // QuickBooks will never accept this request as it is
+case errors.Is(err, quickbooks.ErrUnauthorized):
+    // the credentials were rejected: a new consent is needed
 }
 ```
+
+`ErrRefused` is true only for the fault codes known to mean it, which so far is 2050, a text longer than its field allows. A fault with an unknown code is no kind. `ErrUnauthorized` is a response with status 401, or a token refresh the authorization server answered `invalid_grant`.
 
 A `Get` of an id QuickBooks doesn't have is `ErrNotFound`. QuickBooks answers it with fault 2010, "Request has invalid or unsupported property", not the documented 610; both are recognised there.
 

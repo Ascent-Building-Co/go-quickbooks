@@ -509,7 +509,7 @@ func (c *Client) prepareRequest(ctx context.Context, method, realmID, requestPat
 
 	token, err := tokenSource.Token()
 	if err != nil {
-		return nil, "", nil, fmt.Errorf("failed to fetch access token: %w", err)
+		return nil, "", nil, tokenError(err)
 	}
 
 	req, err := http.NewRequestWithContext(ctx, method, requestURL.String(), body)

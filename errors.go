@@ -8,7 +8,10 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
+
+	"golang.org/x/oauth2"
 )
 
 var (
@@ -26,6 +29,13 @@ var (
 	// ErrStaleObject: the SyncToken sent is no longer the object's. It
 	// changed after it was read, and nothing was written.
 	ErrStaleObject = errors.New("quickbooks: stale object")
+	// ErrRefused: QuickBooks refused what the request asked for, and will
+	// again however often it is sent. It is true only for fault codes
+	// known to mean that; an unknown code is no kind.
+	ErrRefused = errors.New("quickbooks: request refused")
+	// ErrUnauthorized: QuickBooks rejected the credentials. A new consent
+	// is needed.
+	ErrUnauthorized = errors.New("quickbooks: unauthorized")
 )
 
 // Fault codes QuickBooks returns, as FaultError.Code.
@@ -34,6 +44,10 @@ const (
 	CodeObjectNotFound = "610"
 	// CodeInvalidProperty is "Request has invalid or unsupported property".
 	CodeInvalidProperty = "2010"
+	// CodeInvalidLength is "String length specified does not match the
+	// supported length", answered with status 400 (seen 2026-12-05 for a
+	// CompanyName of 102 characters).
+	CodeInvalidLength = "2050"
 	// CodeStaleObject is "Stale Object Error", answered with status 400.
 	CodeStaleObject = "5010"
 )
@@ -115,16 +129,39 @@ func (e *APIError) HasCode(code string) bool {
 	return e != nil && e.Failure != nil && e.Failure.Fault.HasCode(code)
 }
 
-// Is makes errors.Is(err, ErrStaleObject) and errors.Is(err, ErrNotFound)
-// true for the faults that mean them.
+// refusalCodes are the fault codes that mean the request will never be
+// accepted as it is. A code is added once it has been seen to mean that.
+var refusalCodes = []string{CodeInvalidLength}
+
+// Is makes errors.Is true for the kinds of fault above when the response
+// means them.
 func (e *APIError) Is(target error) bool {
 	switch target {
 	case ErrStaleObject:
 		return e.HasCode(CodeStaleObject)
 	case ErrNotFound:
 		return e.HasCode(CodeObjectNotFound)
+	case ErrRefused:
+		// A stale or missing object is its own kind: sent again after a
+		// fresh read, the same request may be accepted.
+		if e.HasCode(CodeStaleObject) || e.HasCode(CodeObjectNotFound) {
+			return false
+		}
+		return slices.ContainsFunc(refusalCodes, e.HasCode)
+	case ErrUnauthorized:
+		return e != nil && e.StatusCode == http.StatusUnauthorized
 	}
 	return false
+}
+
+// tokenError wraps a failure to fetch an access token. A grant the
+// authorization server calls invalid has been revoked or has expired, and
+// is ErrUnauthorized.
+func tokenError(err error) error {
+	if retrieve, ok := errors.AsType[*oauth2.RetrieveError](err); ok && retrieve.ErrorCode == "invalid_grant" {
+		return fmt.Errorf("failed to fetch access token: %w: %w", ErrUnauthorized, err)
+	}
+	return fmt.Errorf("failed to fetch access token: %w", err)
 }
 
 func (e *APIError) Error() string {
