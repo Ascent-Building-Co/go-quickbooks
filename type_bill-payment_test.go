@@ -258,7 +258,7 @@ func TestBillPaymentCDCExtraction(t *testing.T) {
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "/v3/company/123/cdc", r.URL.Path)
-		assert.Equal(t, string(EntityBillPayment), r.URL.Query().Get("entities"))
+		assert.Equal(t, string(EntityBillPayment)+",", r.URL.Query().Get("entities"))
 		assert.Equal(t, changedSince.Format(time.RFC3339), r.URL.Query().Get("changedSince"))
 		w.Header().Set("Content-Type", "application/json")
 		_, err := io.WriteString(w, `{"CDCResponse":[{"QueryResponse":[{"BillPayment":[{"Id":"236","SyncToken":"1","domain":"QBO","status":"Deleted"}],"startPosition":1,"maxResults":1}]}],"time":"2026-03-10T12:00:00Z"}`)

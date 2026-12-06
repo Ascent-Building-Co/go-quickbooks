@@ -115,7 +115,7 @@ func TestExtractCDCEntitiesHandlesMultipleCDCItems(t *testing.T) {
 func TestInvoiceServiceChangeDataCapture(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "/v3/company/123/cdc", r.URL.Path)
-		assert.Equal(t, "Invoice", r.URL.Query().Get("entities"))
+		assert.Equal(t, "Invoice,", r.URL.Query().Get("entities"))
 		assert.NotEmpty(t, r.URL.Query().Get("changedSince"))
 
 		w.Header().Set("Content-Type", "application/json")
@@ -134,4 +134,39 @@ func TestInvoiceServiceChangeDataCapture(t *testing.T) {
 	require.Len(t, invoices, 2)
 	assert.Equal(t, "1", invoices[0].ID())
 	assert.Equal(t, "2", invoices[1].ID())
+}
+
+// cdcEntitiesSent runs one ChangeDataCapture for entities against a test
+// server and returns the entities parameter as the server decoded it, and
+// the query string as it was sent.
+func cdcEntitiesSent(t *testing.T, entities ...EntityName) (decoded, raw string) {
+	t.Helper()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		decoded, raw = r.URL.Query().Get("entities"), r.URL.RawQuery
+		w.Header().Set("Content-Type", "application/json")
+		_, err := io.WriteString(w, cdcResponseJSON)
+		require.NoError(t, err)
+	}))
+	defer server.Close()
+
+	client, err := NewClient(WithHTTPClient(server.Client()), WithBaseURL(server.URL+"/v3/company"))
+	require.NoError(t, err)
+	_, err = client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).
+		ChangeDataCapture(context.Background(), time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), entities)
+	require.NoError(t, err)
+	return decoded, raw
+}
+
+// Asked for one entity alone, QuickBooks leaves inactive records out. The
+// comma makes it answer as it does for a list. See cdcEntityList.
+func TestChangeDataCaptureSendsACommaAfterASingleEntity(t *testing.T) {
+	decoded, raw := cdcEntitiesSent(t, EntityCustomer)
+	assert.Equal(t, "Customer,", decoded)
+	// The form that was tried against the sandbox.
+	assert.Contains(t, raw, "entities=Customer%2C")
+}
+
+func TestChangeDataCaptureListsSeveralEntitiesWithoutATrailingComma(t *testing.T) {
+	decoded, _ := cdcEntitiesSent(t, EntityCustomer, EntityEstimate)
+	assert.Equal(t, "Customer,Estimate", decoded)
 }

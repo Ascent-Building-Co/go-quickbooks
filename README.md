@@ -144,6 +144,8 @@ Or use the per-entity shortcut which handles the CDC call internally:
 invoices, err := company.Invoices().ChangeDataCapture(ctx, since)
 ```
 
+A request for one entity is sent with a comma after its name (`entities=Customer,`). Without it QuickBooks was seen to leave inactive records out of the answer; `cdcEntityList` in `cdc.go` says what was tried.
+
 ## Rate limiting
 
 Rate limiting is **on by default**, matching Intuit's published limits:

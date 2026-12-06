@@ -110,7 +110,7 @@ func (c *Client) ChangeDataCapture(ctx context.Context, realmID string, tokenSou
 		}
 		names = append(names, string(entity))
 	}
-	values.Set("entities", strings.Join(names, ","))
+	values.Set("entities", cdcEntityList(names))
 
 	var out CDCResponse
 	if err := c.doJSON(ctx, http.MethodGet, realmID, "cdc", tokenSource, values, nil, &out, opts...); err != nil {
@@ -118,6 +118,46 @@ func (c *Client) ChangeDataCapture(ctx context.Context, realmID string, tokenSou
 	}
 
 	return &out, nil
+}
+
+// cdcEntityList is the value of the entities parameter: the names joined by
+// commas, with a comma after the name when there is only one.
+//
+// The trailing comma works around a fault in QuickBooks. Asked for one
+// entity alone, change data capture leaves out records that are inactive
+// (Active false), which is how a customer, vendor or item is "deleted". It
+// contradicts Intuit's documentation, which says every changed entity is
+// returned. A caller that trusted it would never learn that a record was
+// made inactive, or that an inactive one changed.
+//
+// What was seen, in a sandbox company on 2026-12-06, after two customers
+// were made inactive and one was edited:
+//
+//   - entities=Customer returned only the edited, active customer.
+//   - entities=Customer,Estimate returned all three.
+//   - entities=Customer%2C (this function's form, the comma encoded as the
+//     client sends it) returned all three.
+//   - A query for Customer with Active in (true, false) and
+//     MetaData.LastUpdatedTime in the same period returned all three, so
+//     the records had changed and were there to be found.
+//
+// The answers also differed a little in shape (the list form carries
+// ClientEntityId), which suggests a request for one entity takes a different
+// path at Intuit from a request for a list, and the comma selects the list
+// path.
+//
+// Not tried: a production company, and entities other than Customer asked
+// for alone. If Intuit comes to refuse the comma, the request fails and says
+// so. If it comes to ignore it, inactive records go missing again without
+// an error: ask for a second entity, or query for inactive records as above.
+// Remove the comma once a request for one entity returns inactive records
+// without it.
+func cdcEntityList(names []string) string {
+	list := strings.Join(names, ",")
+	if len(names) == 1 {
+		list += ","
+	}
+	return list
 }
 
 func (c *CompanyClient) ChangeDataCapture(ctx context.Context, changedSince time.Time, entities []EntityName, opts ...RequestOption) (*CDCResponse, error) {

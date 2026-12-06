@@ -123,7 +123,7 @@ func TestAccountServiceUpdate(t *testing.T) {
 func TestAccountServiceChangeDataCapture(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "/v3/company/123/cdc", r.URL.Path)
-		assert.Equal(t, "Account", r.URL.Query().Get("entities"))
+		assert.Equal(t, "Account,", r.URL.Query().Get("entities"))
 		assert.NotEmpty(t, r.URL.Query().Get("changedSince"))
 
 		w.Header().Set("Content-Type", "application/json")
