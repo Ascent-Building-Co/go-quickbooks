@@ -144,6 +144,12 @@ Or use the per-entity shortcut which handles the CDC call internally:
 invoices, err := company.Invoices().ChangeDataCapture(ctx, since)
 ```
 
+An answer holds at most 1,000 objects and change data capture has no paging. For a period that may hold more, `ChangeDataCaptureAll` asks again from the latest change an answer held until one comes back that isn't full. It also returns the entities it had to do that for, because a deleted object may then be missed; its comment says why.
+
+```go
+resp, paged, err := company.ChangeDataCaptureAll(ctx, since, []quickbooks.EntityName{quickbooks.EntityCustomer, quickbooks.EntityInvoice})
+```
+
 A request for one entity is sent with a comma after its name (`entities=Customer,`). Without it QuickBooks was seen to leave inactive records out of the answer; `cdcEntityList` in `cdc.go` says what was tried.
 
 ## Rate limiting
