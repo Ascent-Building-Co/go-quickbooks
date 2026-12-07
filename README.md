@@ -54,7 +54,19 @@ realmID := r.URL.Query().Get("realmId")
 company  := client.Company(realmID, tokenSource)
 ```
 
-`TokenSource` wraps `oauth2.Config.TokenSource`, which handles refresh transparently. If the refresh token has expired, calls through `company` will return an error wrapping the underlying OAuth error.
+`TokenSource` wraps `oauth2.Config.TokenSource`, which handles refresh transparently. If the refresh token has expired or been revoked, calls through `company` return an error that is `ErrTokenRefused`.
+
+### Keeping a token
+
+Intuit can replace the refresh token at any refresh, and the one before it stops working 24 hours later. A program that stores its token must store each new one. `WatchedTokenSource` is `TokenSource` with a function that is given every refreshed token before it is used:
+
+```go
+tokenSource, err := client.WatchedTokenSource(ctx, token, func(t *oauth2.Token) {
+    save(t.RefreshToken) // the one that goes on working, changed or not
+})
+```
+
+To bring a stored token back, pass `&oauth2.Token{RefreshToken: stored}`: the first request refreshes it. The function is called from whichever request caused the refresh, one call at a time.
 
 ## Sandbox
 
@@ -200,12 +212,14 @@ case errors.Is(err, quickbooks.ErrNotFound):
     // QuickBooks has no such object
 case errors.Is(err, quickbooks.ErrRefused):
     // QuickBooks will never accept this request as it is
+case errors.Is(err, quickbooks.ErrTokenRefused):
+    // the refresh token is revoked or expired: only a new consent mends it
 case errors.Is(err, quickbooks.ErrUnauthorized):
-    // the credentials were rejected: a new consent is needed
+    // the credentials were rejected
 }
 ```
 
-`ErrRefused` is true only for the fault codes known to mean it, which so far is 2050, a text longer than its field allows. A fault with an unknown code is no kind. `ErrUnauthorized` is a response with status 401, or a token refresh the authorization server answered `invalid_grant`.
+`ErrRefused` is true only for the fault codes known to mean it, which so far is 2050, a text longer than its field allows. A fault with an unknown code is no kind. `ErrUnauthorized` is a response with status 401, or a token refresh the authorization server answered `invalid_grant`. The second is `ErrTokenRefused` as well, so it is tested for first; a 401 alone is not, since the access token may be the only thing wrong.
 
 A `Get` of an id QuickBooks doesn't have is `ErrNotFound`. QuickBooks answers it with fault 2010, "Request has invalid or unsupported property", not the documented 610; both are recognised there.
 
