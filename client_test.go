@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -770,4 +771,41 @@ type trackingLimiter struct {
 
 func (l *trackingLimiter) Acquire(_ context.Context, _ RequestScope) (ConcurrentRelease, error) {
 	return func() { l.released <- struct{}{} }, nil
+}
+
+// Intuit's token endpoint takes the client's id and secret as HTTP basic
+// auth. Left to find that out for itself, oauth2 asks a second time with
+// them in the body whenever the first answer is a failure: a refused
+// refresh would be asked twice, and the secret sent where Intuit doesn't
+// read it.
+func TestTheTokenEndpointIsAskedOnceWithBasicAuth(t *testing.T) {
+	var (
+		mu      sync.Mutex
+		asked   int
+		inBody  bool
+		gotUser string
+		gotPass string
+	)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		require.NoError(t, r.ParseForm())
+		mu.Lock()
+		defer mu.Unlock()
+		asked++
+		gotUser, gotPass, _ = r.BasicAuth()
+		inBody = inBody || r.Form.Has("client_secret") || r.Form.Has("client_id")
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write([]byte(`{"error":"invalid_grant"}`))
+	}))
+	defer server.Close()
+	c, err := NewClient(WithOAuthConfig("client-id", "client-secret", "https://cb", "", server.URL, AccountingScope))
+	require.NoError(t, err)
+	src, err := c.TokenSource(context.Background(), &oauth2.Token{RefreshToken: "refresh-1"})
+	require.NoError(t, err)
+	_, err = src.Token()
+	require.Error(t, err)
+	assert.Equal(t, 1, asked, "a refused refresh was asked again")
+	assert.Equal(t, "client-id", gotUser)
+	assert.Equal(t, "client-secret", gotPass)
+	assert.False(t, inBody, "the client's id or secret was sent in the body")
 }

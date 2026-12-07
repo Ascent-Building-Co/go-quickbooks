@@ -91,6 +91,10 @@ type Client struct {
 	minorVersion int
 	oauthConfig  *oauth2.Config
 
+	// trustedEndpoint says where Revoke may send a token and the client
+	// secret. nil is intuitEndpoint; only this package's tests set another.
+	trustedEndpoint func(*url.URL) bool
+
 	// transferClient is a copy of httpClient with no Timeout, used for file
 	// uploads and streaming downloads so large transfers are bounded by
 	// transferTimeout (via context) rather than the client-wide Timeout.
@@ -313,6 +317,11 @@ func WithOAuthConfig(clientID, clientSecret, redirectURL, authURL, tokenURL stri
 			Endpoint: oauth2.Endpoint{
 				AuthURL:  authURL,
 				TokenURL: tokenURL,
+				// Intuit's token endpoint reads the client's id and
+				// secret from HTTP basic auth. Said here, oauth2 doesn't
+				// probe for it by asking a failed request a second time
+				// with them in the body.
+				AuthStyle: oauth2.AuthStyleInHeader,
 			},
 		}
 		return nil
