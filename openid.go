@@ -13,6 +13,7 @@ import (
 	"io"
 	"math/big"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -505,6 +506,61 @@ func (c *Client) ValidateIDToken(ctx context.Context, idToken, issuer, jwksURI s
 // A non-2xx response is returned as an *APIError, so callers can use
 // errors.As to tell a retryable failure (5xx, 429) from a rejected token.
 func (c *Client) RevokeToken(ctx context.Context, revocationEndpoint, tokenValue string) error {
+	return c.revokeAt(ctx, c.httpClient, revocationEndpoint, tokenValue)
+}
+
+// Revoke ends a token at Intuit, and with a refresh token the app's
+// connection to the company. It reads the revocation endpoint from the
+// discovery document at discoveryEndpoint (DiscoveryEndpointSandbox or
+// DiscoveryEndpointProduction), so the caller needn't.
+//
+// The token and the client secret are sent only if both addresses are
+// https on intuit.com or a host under it, and neither request follows a
+// redirect: a document that was tampered with, or a mistyped address,
+// can't carry them elsewhere. A non-2xx answer from the revocation endpoint
+// is an *APIError, as RevokeToken's is. Requires WithOAuthConfig.
+func (c *Client) Revoke(ctx context.Context, discoveryEndpoint, tokenValue string) error {
+	if c.oauthConfig == nil {
+		return ErrOAuthConfigNotSet
+	}
+	if tokenValue == "" {
+		return fmt.Errorf("token value is required")
+	}
+	trusted := c.trustedEndpoint
+	if trusted == nil {
+		trusted = intuitEndpoint
+	}
+	if u, err := url.Parse(discoveryEndpoint); err != nil || !trusted(u) {
+		return errors.New("quickbooks: the discovery endpoint is not https on intuit.com")
+	}
+	direct := *c.httpClient
+	direct.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	document, err := Discovery(ctx, &direct, discoveryEndpoint)
+	if err != nil {
+		return fmt.Errorf("find the revocation endpoint: %w", err)
+	}
+	if document.RevocationEndpoint == "" {
+		return errors.New("quickbooks: the discovery document names no revocation endpoint")
+	}
+	if u, err := url.Parse(document.RevocationEndpoint); err != nil || !trusted(u) {
+		return errors.New("quickbooks: the revocation endpoint in the discovery document is not https on intuit.com")
+	}
+	return c.revokeAt(ctx, &direct, document.RevocationEndpoint, tokenValue)
+}
+
+// intuitEndpoint reports whether u is an address the client secret and a
+// token may be sent to: https, on intuit.com or a host under it, and with
+// no user name of its own.
+func intuitEndpoint(u *url.URL) bool {
+	if u == nil || u.Scheme != "https" || u.User != nil {
+		return false
+	}
+	host := strings.ToLower(u.Hostname())
+	return host == "intuit.com" || strings.HasSuffix(host, ".intuit.com")
+}
+
+// revokeAt posts tokenValue to revocationEndpoint with httpClient.
+func (c *Client) revokeAt(ctx context.Context, httpClient *http.Client, revocationEndpoint, tokenValue string) error {
 	if c.oauthConfig == nil {
 		return ErrOAuthConfigNotSet
 	}
@@ -530,7 +586,7 @@ func (c *Client) RevokeToken(ctx context.Context, revocationEndpoint, tokenValue
 	req.Header.Set("Content-Type", "application/json")
 	req.SetBasicAuth(c.oauthConfig.ClientID, c.oauthConfig.ClientSecret)
 
-	resp, err := c.httpClient.Do(req)
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		return fmt.Errorf("revoke request: %w", err)
 	}

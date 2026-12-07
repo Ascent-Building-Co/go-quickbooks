@@ -68,6 +68,16 @@ tokenSource, err := client.WatchedTokenSource(ctx, token, func(t *oauth2.Token) 
 
 To bring a stored token back, pass `&oauth2.Token{RefreshToken: stored}`: the first request refreshes it. The function is called from whichever request caused the refresh, one call at a time.
 
+### Revoking a token
+
+```go
+err := client.Revoke(ctx, quickbooks.DiscoveryEndpointProduction, refreshToken)
+```
+
+`Revoke` ends a token at Intuit, and with a refresh token the app's connection to the company. It finds the revocation endpoint in Intuit's discovery document, and sends the token and the client secret only to an https address on intuit.com, without following a redirect. `RevokeToken` takes an endpoint the caller already has.
+
+The token endpoint is sent the client's id and secret as HTTP basic auth, as Intuit documents, and is asked once.
+
 ## Sandbox
 
 ```go
