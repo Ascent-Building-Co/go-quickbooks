@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"golang.org/x/oauth2"
 )
 
@@ -147,3 +148,42 @@ func TestARequestWithARevokedGrantIsUnauthorized(t *testing.T) {
 type failingTokens struct{ err error }
 
 func (f failingTokens) Token() (*oauth2.Token, error) { return nil, f.err }
+
+// A refused refresh has a name of its own, and is still ErrUnauthorized. A
+// 401 from the API is ErrUnauthorized and not a refused refresh: the access
+// token may only have been revoked, or the request sent to the wrong company.
+func TestTokenRefused(t *testing.T) {
+	revoked := &oauth2.RetrieveError{ErrorCode: "invalid_grant"}
+	err := tokenError(fmt.Errorf("oauth2: %w", revoked))
+	assert.ErrorIs(t, err, ErrTokenRefused)
+	assert.ErrorIs(t, err, ErrUnauthorized)
+	var got *oauth2.RetrieveError
+	require.True(t, errors.As(err, &got))
+	assert.Same(t, revoked, got)
+
+	// Marked once, however often it is wrapped on the way.
+	again := tokenError(err)
+	assert.ErrorIs(t, again, ErrTokenRefused)
+	assert.Equal(t, 1, countOf(again.Error(), ErrTokenRefused.Error()), again.Error())
+
+	for name, other := range map[string]error{
+		"another oauth error": &oauth2.RetrieveError{ErrorCode: "invalid_client"},
+		"a network error":     errors.New("dial tcp: timeout"),
+	} {
+		assert.NotErrorIs(t, tokenError(other), ErrTokenRefused, name)
+		assert.NotErrorIs(t, tokenError(other), ErrUnauthorized, name)
+		assert.ErrorIs(t, tokenError(other), other, name)
+	}
+	assert.NotErrorIs(t, &APIError{StatusCode: http.StatusUnauthorized}, ErrTokenRefused)
+	assert.NotErrorIs(t, ErrUnauthorized, ErrTokenRefused)
+}
+
+func countOf(s, sub string) int {
+	n := 0
+	for i := 0; i+len(sub) <= len(s); i++ {
+		if s[i:i+len(sub)] == sub {
+			n++
+		}
+	}
+	return n
+}

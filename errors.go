@@ -34,7 +34,7 @@ var (
 	// known to mean that; an unknown code is no kind.
 	ErrRefused = errors.New("quickbooks: request refused")
 	// ErrUnauthorized: QuickBooks rejected the credentials. A new consent
-	// is needed.
+	// is needed. ErrTokenRefused says when it was the refresh token.
 	ErrUnauthorized = errors.New("quickbooks: unauthorized")
 )
 
@@ -154,14 +154,41 @@ func (e *APIError) Is(target error) bool {
 	return false
 }
 
+// ErrTokenRefused: Intuit refused the refresh token (invalid_grant). It has
+// been revoked or has expired, and only a new consent gives another. An
+// error that is ErrTokenRefused is ErrUnauthorized too; a 401 from the API
+// is ErrUnauthorized alone.
+var ErrTokenRefused = errors.New("quickbooks: refresh token refused")
+
+// refusedError marks a failed token fetch as a refused refresh token. It
+// is both ErrTokenRefused and ErrUnauthorized, and unwraps to what the
+// authorization server answered.
+type refusedError struct{ err error }
+
+func (e *refusedError) Error() string { return ErrTokenRefused.Error() + ": " + e.err.Error() }
+func (e *refusedError) Unwrap() error { return e.err }
+func (e *refusedError) Is(target error) bool {
+	return target == ErrTokenRefused || target == ErrUnauthorized
+}
+
+// markRefused returns err marked as a refused refresh token if the
+// authorization server called the grant invalid, and err as it is
+// otherwise. An error already marked is not marked again.
+func markRefused(err error) error {
+	if errors.Is(err, ErrTokenRefused) {
+		return err
+	}
+	if retrieve, ok := errors.AsType[*oauth2.RetrieveError](err); ok && retrieve.ErrorCode == "invalid_grant" {
+		return &refusedError{err: err}
+	}
+	return err
+}
+
 // tokenError wraps a failure to fetch an access token. A grant the
 // authorization server calls invalid has been revoked or has expired, and
-// is ErrUnauthorized.
+// is ErrTokenRefused and ErrUnauthorized.
 func tokenError(err error) error {
-	if retrieve, ok := errors.AsType[*oauth2.RetrieveError](err); ok && retrieve.ErrorCode == "invalid_grant" {
-		return fmt.Errorf("failed to fetch access token: %w: %w", ErrUnauthorized, err)
-	}
-	return fmt.Errorf("failed to fetch access token: %w", err)
+	return fmt.Errorf("failed to fetch access token: %w", markRefused(err))
 }
 
 func (e *APIError) Error() string {
