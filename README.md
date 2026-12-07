@@ -76,6 +76,8 @@ err := client.Revoke(ctx, quickbooks.DiscoveryEndpointProduction, refreshToken)
 
 `Revoke` ends a token at Intuit, and with a refresh token the app's connection to the company. It finds the revocation endpoint in Intuit's discovery document, and sends the token and the client secret only to an https address on intuit.com, without following a redirect. `RevokeToken` takes an endpoint the caller already has.
 
+A token that is already revoked or has expired can't be revoked: Intuit answers 400 `invalid_token`, and the error is `ErrTokenInvalid`. For a caller that wanted the connection ended, that is usually as good as success.
+
 The token endpoint is sent the client's id and secret as HTTP basic auth, as Intuit documents, and is asked once.
 
 ## Sandbox

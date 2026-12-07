@@ -22,6 +22,7 @@ type revokeServers struct {
 	revoked               []string // token values received
 	basicAuth             []string
 	status                int    // what the revocation endpoint answers; 0 is 200
+	body                  string // what it says with that status; "" is Intuit's invalid_token
 	endpoint              string // what the document names; "" is the revocation server
 	noEndpoint            bool
 }
@@ -36,11 +37,16 @@ func newRevokeServers(t *testing.T) *revokeServers {
 		s.mu.Lock()
 		s.revoked = append(s.revoked, body["token"])
 		s.basicAuth = append(s.basicAuth, user+":"+pass)
-		status := s.status
+		status, answer := s.status, s.body
 		s.mu.Unlock()
+		if answer == "" {
+			// What Intuit answered a revoke of a token already revoked,
+			// in the sandbox on 2026-12-06.
+			answer = `{"error":"invalid_token","error_description":"The token could not be revoked."}`
+		}
 		if status != 0 {
 			w.WriteHeader(status)
-			_, _ = w.Write([]byte(`{"error":"invalid_token"}`))
+			_, _ = w.Write([]byte(answer))
 		}
 	}))
 	t.Cleanup(s.revocation.Close)
@@ -147,6 +153,47 @@ func TestRevokeReturnsTheEndpointsRefusalAsAnAPIError(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, apiErr.StatusCode)
 	assert.NotContains(t, err.Error(), "refresh-1")
 	assert.NotContains(t, err.Error(), "client-secret")
+}
+
+// A token Intuit calls invalid is already revoked or expired: there is
+// nothing left to end, and a caller can treat the connection as gone.
+func TestRevokeOfATokenIntuitCallsInvalidIsErrTokenInvalid(t *testing.T) {
+	s := newRevokeServers(t)
+	s.status = http.StatusBadRequest
+	err := s.client(t).Revoke(context.Background(), s.discovery.URL, "refresh-1")
+	require.ErrorIs(t, err, ErrTokenInvalid)
+	var apiErr *APIError
+	require.True(t, errors.As(err, &apiErr), "it is still the endpoint's answer: %v", err)
+	assert.Equal(t, http.StatusBadRequest, apiErr.StatusCode)
+	assert.NotContains(t, err.Error(), "refresh-1")
+
+	c := s.client(t)
+	assert.ErrorIs(t, c.RevokeToken(context.Background(), s.revocation.URL, "refresh-1"), ErrTokenInvalid)
+}
+
+// Any other refusal may be one that a second try mends, or a fault of the
+// caller's: the token may still work.
+func TestRevokeRefusedOtherwiseIsNotErrTokenInvalid(t *testing.T) {
+	for name, answer := range map[string]struct {
+		status int
+		body   string
+	}{
+		"another error":       {http.StatusBadRequest, `{"error":"invalid_request"}`},
+		"the client refused":  {http.StatusUnauthorized, `{"error":"invalid_client"}`},
+		"a server fault":      {http.StatusInternalServerError, `{"error":"invalid_token"}`},
+		"not JSON":            {http.StatusBadRequest, `invalid_token`},
+		"the word in a field": {http.StatusBadRequest, `{"error":"invalid_request","error_description":"invalid_token"}`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := newRevokeServers(t)
+			s.status, s.body = answer.status, answer.body
+			err := s.client(t).Revoke(context.Background(), s.discovery.URL, "refresh-1")
+			require.Error(t, err)
+			assert.NotErrorIs(t, err, ErrTokenInvalid)
+			var apiErr *APIError
+			assert.True(t, errors.As(err, &apiErr), "%v", err)
+		})
+	}
 }
 
 func TestRevokeRefusesWhatItCannotUse(t *testing.T) {

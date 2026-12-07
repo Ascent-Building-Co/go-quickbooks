@@ -184,6 +184,19 @@ func markRefused(err error) error {
 	return err
 }
 
+// ErrTokenInvalid: Intuit's revocation endpoint answered that the token is
+// not valid (400, invalid_token). It was already revoked or has expired, or
+// was never this app's: there is nothing for this app to revoke. An error
+// that is ErrTokenInvalid is still the *APIError the endpoint's answer made.
+var ErrTokenInvalid = errors.New("quickbooks: the token is not valid")
+
+// invalidTokenError marks a revocation endpoint's answer as ErrTokenInvalid.
+type invalidTokenError struct{ api *APIError }
+
+func (e *invalidTokenError) Error() string        { return ErrTokenInvalid.Error() + ": " + e.api.Error() }
+func (e *invalidTokenError) Unwrap() error        { return e.api }
+func (e *invalidTokenError) Is(target error) bool { return target == ErrTokenInvalid }
+
 // tokenError wraps a failure to fetch an access token. A grant the
 // authorization server calls invalid has been revoked or has expired, and
 // is ErrTokenRefused and ErrUnauthorized.

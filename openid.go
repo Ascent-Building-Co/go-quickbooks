@@ -505,6 +505,7 @@ func (c *Client) ValidateIDToken(ctx context.Context, idToken, issuer, jwksURI s
 //
 // A non-2xx response is returned as an *APIError, so callers can use
 // errors.As to tell a retryable failure (5xx, 429) from a rejected token.
+// A token Intuit calls invalid is ErrTokenInvalid as well.
 func (c *Client) RevokeToken(ctx context.Context, revocationEndpoint, tokenValue string) error {
 	return c.revokeAt(ctx, c.httpClient, revocationEndpoint, tokenValue)
 }
@@ -518,7 +519,9 @@ func (c *Client) RevokeToken(ctx context.Context, revocationEndpoint, tokenValue
 // https on intuit.com or a host under it, and neither request follows a
 // redirect: a document that was tampered with, or a mistyped address,
 // can't carry them elsewhere. A non-2xx answer from the revocation endpoint
-// is an *APIError, as RevokeToken's is. Requires WithOAuthConfig.
+// is an *APIError, as RevokeToken's is, and ErrTokenInvalid when Intuit
+// calls the token invalid: it is already revoked or expired, and the
+// connection it belonged to is gone. Requires WithOAuthConfig.
 func (c *Client) Revoke(ctx context.Context, discoveryEndpoint, tokenValue string) error {
 	if c.oauthConfig == nil {
 		return ErrOAuthConfigNotSet
@@ -600,5 +603,12 @@ func (c *Client) revokeAt(ctx context.Context, httpClient *http.Client, revocati
 		return nil
 	}
 	respBody, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
-	return newAPIError(resp.StatusCode, resp.Header, respBody)
+	apiErr := newAPIError(resp.StatusCode, resp.Header, respBody)
+	var answer struct {
+		Error string `json:"error"`
+	}
+	if resp.StatusCode == http.StatusBadRequest && json.Unmarshal(respBody, &answer) == nil && answer.Error == "invalid_token" {
+		return &invalidTokenError{api: apiErr}
+	}
+	return apiErr
 }
