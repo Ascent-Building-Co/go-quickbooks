@@ -46,7 +46,7 @@ http.Redirect(w, r, authURL, http.StatusFound)
 token, err := client.Exchange(ctx, r.URL.Query().Get("code"))
 
 // Step 3 — persist the token, then create a reusing token source.
-// The source automatically refreshes the access token when it expires.
+// The source refreshes the access token when it expires, or is refused.
 tokenSource, err := client.TokenSource(ctx, token)
 
 // Step 4 — extract the realmID from the callback query parameter.
@@ -54,7 +54,14 @@ realmID := r.URL.Query().Get("realmId")
 company  := client.Company(realmID, tokenSource)
 ```
 
-`TokenSource` wraps `oauth2.Config.TokenSource`, which handles refresh transparently. If the refresh token has expired or been revoked, calls through `company` return an error that is `ErrTokenRefused`.
+`TokenSource` refreshes the access token when it expires. If the refresh token has expired or been revoked, calls through `company` return an error that is `ErrTokenRefused`.
+
+Two things it does that `oauth2.Config.TokenSource` doesn't:
+
+- **A 401 leads to a refresh.** Intuit refuses a revoked access token at once, long before it expires. When the API answers 401, the token is refreshed and the request sent once more. For a revoked connection the refresh is refused, so the first request after the revoke fails as `ErrTokenRefused`, not an hour later. A 401 that a new token doesn't cure is `ErrUnauthorized`, and a token is not refreshed for a 401 within a minute of its last refresh. A request whose body can't be read twice (an upload from a stream) is not sent again, though the token is still refreshed.
+- **A refresh has a time limit,** 30 seconds unless `WithTokenRefreshTimeout` sets another. A refresh that runs out of time fails like any request, and is not `ErrTokenRefused`.
+
+A token source of your own, passed to `Company`, is used as it is: a 401 is returned as `ErrUnauthorized`.
 
 ### Keeping a token
 

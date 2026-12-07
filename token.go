@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"sync"
+	"time"
 
 	"golang.org/x/oauth2"
 )
@@ -20,7 +21,19 @@ import (
 // use, which is how a stored token is brought back.
 //
 // A refresh Intuit refuses fails Token with an error that is
-// ErrTokenRefused. Requires WithOAuthConfig.
+// ErrTokenRefused. Each refresh is given the client's token refresh timeout
+// (WithTokenRefreshTimeout), under ctx; one that runs out of time is not a
+// refusal.
+//
+// When the API answers a request 401, the access token it was sent is
+// dropped and refreshed at once, and the request is sent once more with the
+// new one. Intuit refuses a revoked access token long before it expires, so
+// this is how a revoked connection is found at the first request: the
+// refresh is refused, and the request fails as ErrTokenRefused. A 401 the
+// new token doesn't cure comes back as ErrUnauthorized, and a token is not
+// refreshed for a 401 within a minute of its last refresh. A request whose
+// body can't be read twice is not sent again, though the token is still
+// refreshed. Requires WithOAuthConfig.
 func (c *Client) WatchedTokenSource(ctx context.Context, token *oauth2.Token, changed func(*oauth2.Token)) (oauth2.TokenSource, error) {
 	if c.oauthConfig == nil {
 		return nil, ErrOAuthConfigNotSet
@@ -31,34 +44,82 @@ func (c *Client) WatchedTokenSource(ctx context.Context, token *oauth2.Token, ch
 	if changed == nil {
 		return nil, errors.New("quickbooks: a watched token source needs somewhere to report a refresh")
 	}
-	return &watchedTokenSource{
-		source:  c.oauthConfig.TokenSource(ctx, token),
-		last:    token.AccessToken,
-		changed: changed,
-	}, nil
+	return c.newRefreshingSource(ctx, token, changed), nil
 }
 
-// watchedTokenSource reports each token its source refreshes.
-type watchedTokenSource struct {
-	mu      sync.Mutex
-	source  oauth2.TokenSource // reuses a token until it expires
-	last    string             // the access token last handed out
-	changed func(*oauth2.Token)
+// minForcedRefresh is the least time between a refresh and one forced by a
+// 401. A 401 that a new token doesn't cure would otherwise cost a refresh
+// on every request.
+const minForcedRefresh = time.Minute
+
+// refreshingSource hands out a token until it expires, then refreshes it,
+// as oauth2's own source does. Unlike that one it gives each refresh a time
+// limit, and can be told that the API refused the access token.
+type refreshingSource struct {
+	ctx     context.Context // carries the HTTP client, as oauth2 has it
+	config  *oauth2.Config
+	timeout time.Duration
+	changed func(*oauth2.Token) // nil when nobody is told of a refresh
+	now     func() time.Time
+
+	// One caller at a time: many callers share one refresh, and all of them
+	// wait until changed has returned.
+	mu        sync.Mutex
+	token     *oauth2.Token
+	refreshed time.Time // of the last refresh; zero, long ago, before the first
 }
 
-func (w *watchedTokenSource) Token() (*oauth2.Token, error) {
-	// One caller at a time: the source would refresh once for many callers
-	// anyway, and this way all of them wait until changed has returned.
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	token, err := w.source.Token()
+func (c *Client) newRefreshingSource(ctx context.Context, token *oauth2.Token, changed func(*oauth2.Token)) *refreshingSource {
+	if token == nil {
+		token = &oauth2.Token{}
+	}
+	return &refreshingSource{ctx: ctx, config: c.oauthConfig, timeout: c.tokenRefreshTimeout, changed: changed, now: time.Now, token: token}
+}
+
+func (s *refreshingSource) Token() (*oauth2.Token, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.token.Valid() {
+		return s.token, nil
+	}
+	if err := s.refresh(); err != nil {
+		return nil, err
+	}
+	return s.token, nil
+}
+
+// refresh replaces the token with a new one. s.mu is held.
+func (s *refreshingSource) refresh() error {
+	ctx, cancel := context.WithTimeout(s.ctx, s.timeout)
+	defer cancel()
+	// A token holding only the refresh token is refreshed by its source at
+	// once, and the source keeps the refresh token if Intuit sends none.
+	token, err := s.config.TokenSource(ctx, &oauth2.Token{RefreshToken: s.token.RefreshToken}).Token()
 	if err != nil {
-		return nil, markRefused(err)
+		return markRefused(err)
 	}
-	// Every refresh gives a new access token, so a new one is a refresh.
-	if token.AccessToken != w.last {
-		w.changed(token)
-		w.last = token.AccessToken
+	s.token, s.refreshed = token, s.now()
+	if s.changed != nil {
+		s.changed(token)
 	}
-	return token, nil
+	return nil
+}
+
+// rejected is told that the API answered 401 to accessToken. It reports
+// whether there is now another token to send the request with: one that a
+// refresh for another request brought meanwhile, or one refreshed here. A
+// refresh Intuit refuses is ErrTokenRefused.
+func (s *refreshingSource) rejected(accessToken string) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.token.AccessToken != accessToken {
+		return s.token.Valid(), nil
+	}
+	if s.now().Sub(s.refreshed) < minForcedRefresh {
+		return false, nil
+	}
+	if err := s.refresh(); err != nil {
+		return false, err
+	}
+	return true, nil
 }

@@ -5,6 +5,7 @@ import (
 	"compress/gzip"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -31,6 +32,10 @@ const (
 	// transfers are limited by this context deadline instead of the (typically
 	// short) client-wide timeout suited to JSON API calls.
 	DefaultTransferTimeout = 5 * time.Minute
+
+	// DefaultTokenRefreshTimeout bounds one refresh of an access token by
+	// the token sources TokenSource and WatchedTokenSource return.
+	DefaultTokenRefreshTimeout = 30 * time.Second
 
 	RequestIDMaxLength = 50
 
@@ -73,6 +78,7 @@ type clientConfig struct {
 	minorVersion    int
 	oauthConfig     *oauth2.Config
 	transferTimeout time.Duration
+	refreshTimeout  time.Duration
 
 	rateLimiterDisabled bool
 	rateLimitConfig     RateLimitConfig
@@ -100,6 +106,9 @@ type Client struct {
 	// transferTimeout (via context) rather than the client-wide Timeout.
 	transferClient  *http.Client
 	transferTimeout time.Duration
+
+	// tokenRefreshTimeout bounds one refresh by this client's token sources.
+	tokenRefreshTimeout time.Duration
 
 	rateLimiter          RateLimiter
 	rateLimitWaitTimeout time.Duration
@@ -175,6 +184,7 @@ func NewClient(opts ...Option) (*Client, error) {
 		baseURL:         DefaultBaseURL,
 		minorVersion:    DefaultMinorVersion,
 		transferTimeout: DefaultTransferTimeout,
+		refreshTimeout:  DefaultTokenRefreshTimeout,
 
 		rateLimitConfig: DefaultRateLimitConfig(),
 	}
@@ -226,9 +236,11 @@ func NewClient(opts ...Option) (*Client, error) {
 		httpClient:      httpClient,
 		transferClient:  transferClient,
 		transferTimeout: cfg.transferTimeout,
-		baseURL:         baseURL,
-		minorVersion:    cfg.minorVersion,
-		oauthConfig:     cloneOAuthConfig(cfg.oauthConfig),
+
+		tokenRefreshTimeout: cfg.refreshTimeout,
+		baseURL:             baseURL,
+		minorVersion:        cfg.minorVersion,
+		oauthConfig:         cloneOAuthConfig(cfg.oauthConfig),
 
 		rateLimiter:          limiter,
 		rateLimitWaitTimeout: cfg.rateLimitConfig.WaitTimeout,
@@ -256,6 +268,21 @@ func WithHTTPClient(httpClient *http.Client) Option {
 func WithTransferTimeout(d time.Duration) Option {
 	return optionFunc(func(cfg *clientConfig) error {
 		cfg.transferTimeout = d
+		return nil
+	})
+}
+
+// WithTokenRefreshTimeout sets how long one refresh of an access token may
+// take with the token sources TokenSource and WatchedTokenSource return. A
+// refresh that runs out of time fails as any request does, and is not
+// ErrTokenRefused: the token may be good. Defaults to
+// DefaultTokenRefreshTimeout, and must be positive.
+func WithTokenRefreshTimeout(d time.Duration) Option {
+	return optionFunc(func(cfg *clientConfig) error {
+		if d <= 0 {
+			return errors.New("quickbooks: the token refresh timeout must be positive")
+		}
+		cfg.refreshTimeout = d
 		return nil
 	})
 }
@@ -420,12 +447,15 @@ func (c *Client) ExchangeWithRedirect(ctx context.Context, code string, redirect
 
 // TokenSource returns a reusing, auto-refreshing oauth2.TokenSource from a
 // previously obtained token. Pass the result to Company for ongoing API calls.
-// Requires WithOAuthConfig.
+//
+// Each refresh is given the client's token refresh timeout, under ctx. When
+// the API answers a request 401, the access token is refreshed at once and
+// the request sent again: see WatchedTokenSource. Requires WithOAuthConfig.
 func (c *Client) TokenSource(ctx context.Context, token *oauth2.Token) (oauth2.TokenSource, error) {
 	if c.oauthConfig == nil {
 		return nil, ErrOAuthConfigNotSet
 	}
-	return c.oauthConfig.TokenSource(ctx, token), nil
+	return c.newRefreshingSource(ctx, token, nil), nil
 }
 
 // Company returns a CompanyClient bound to the given realm and token source.
@@ -586,27 +616,85 @@ func (c *Client) doRequest(ctx context.Context, method, realmID, requestPath str
 // doRequestWithClient is doRequest parameterised by the HTTP client to use, so
 // uploads can run on the transfer client (no client-wide Timeout).
 func (c *Client) doRequestWithClient(ctx context.Context, httpClient *http.Client, method, realmID, requestPath string, tokenSource oauth2.TokenSource, query url.Values, body io.Reader, contentType, accept string, opts ...RequestOption) (string, []byte, error) {
+	requestID, raw, sent, err := c.sendRequest(ctx, httpClient, method, realmID, requestPath, tokenSource, query, body, contentType, accept, opts...)
+	again, refused := afterUnauthorized(err, tokenSource, sent, body)
+	if refused != nil {
+		return requestID, nil, refused
+	}
+	if again {
+		requestID, raw, _, err = c.sendRequest(ctx, httpClient, method, realmID, requestPath, tokenSource, query, body, contentType, accept, opts...)
+	}
+	return requestID, raw, err
+}
+
+// tokenRejecter is a token source that can be told the API refused an
+// access token: the ones TokenSource and WatchedTokenSource return.
+type tokenRejecter interface {
+	rejected(accessToken string) (bool, error)
+}
+
+// afterUnauthorized decides what follows a request that failed with err,
+// sent with the access token sent. When the API answered 401 and the token
+// source can refresh, the token is refreshed: again says to send the request
+// once more, and refused is the error to return in its place when Intuit
+// refused the refresh. Otherwise err stands.
+//
+// A request is sent again only if its body can be read again from the
+// start. A 401 means the request was not carried out, so sending it twice
+// does nothing twice.
+func afterUnauthorized(err error, tokenSource oauth2.TokenSource, sent string, body io.Reader) (again bool, refused error) {
+	apiErr, ok := errors.AsType[*APIError](err)
+	if !ok || apiErr.StatusCode != http.StatusUnauthorized {
+		return false, nil
+	}
+	source, ok := tokenSource.(tokenRejecter)
+	if !ok {
+		return false, nil
+	}
+	fresh, err := source.rejected(sent)
+	if errors.Is(err, ErrTokenRefused) {
+		return false, tokenError(err)
+	}
+	if err != nil || !fresh {
+		return false, nil
+	}
+	if body != nil {
+		seeker, ok := body.(io.Seeker)
+		if !ok {
+			return false, nil
+		}
+		if _, err := seeker.Seek(0, io.SeekStart); err != nil {
+			return false, nil
+		}
+	}
+	return true, nil
+}
+
+// sendRequest sends one request and reads its answer. It also returns the
+// access token the request carried.
+func (c *Client) sendRequest(ctx context.Context, httpClient *http.Client, method, realmID, requestPath string, tokenSource oauth2.TokenSource, query url.Values, body io.Reader, contentType, accept string, opts ...RequestOption) (string, []byte, string, error) {
 	req, requestID, release, err := c.prepareRequest(ctx, method, realmID, requestPath, tokenSource, query, body, contentType, accept, opts...)
 	if err != nil {
-		return "", nil, err
+		return "", nil, "", err
 	}
 	defer release()
+	sent := strings.TrimPrefix(req.Header.Get("Authorization"), "Bearer ")
 
 	resp, err := httpClient.Do(req)
 	if err != nil {
-		return requestID, nil, fmt.Errorf("failed to make request: %w", err)
+		return requestID, nil, sent, fmt.Errorf("failed to make request: %w", err)
 	}
 	defer resp.Body.Close()
 
 	rawBody, err := readResponseBody(resp)
 	if err != nil {
-		return requestID, nil, fmt.Errorf("failed to read response body: %w", err)
+		return requestID, nil, sent, fmt.Errorf("failed to read response body: %w", err)
 	}
 
 	apiErr := newAPIError(resp.StatusCode, resp.Header, rawBody)
 
 	if resp.StatusCode == http.StatusTooManyRequests {
-		return requestID, nil, RateLimitError{
+		return requestID, nil, sent, RateLimitError{
 			APIError:   *apiErr,
 			RealmID:    realmID,
 			RequestID:  requestID,
@@ -614,17 +702,17 @@ func (c *Client) doRequestWithClient(ctx context.Context, httpClient *http.Clien
 		}
 	}
 	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
-		return requestID, nil, apiErr
+		return requestID, nil, sent, apiErr
 	}
 	// QBO answers some rejected requests with a 200 whose body is a fault;
 	// those are errors. The faults of individual batch items are not: the
 	// other items succeeded, and the caller reads each item's fault from the
 	// BatchResponse.
 	if apiErr.Failure != nil && parseBodyFault(rawBody) != nil {
-		return requestID, nil, apiErr
+		return requestID, nil, sent, apiErr
 	}
 
-	return requestID, rawBody, nil
+	return requestID, rawBody, sent, nil
 }
 
 func (c *Client) doJSON(ctx context.Context, method, realmID, requestPath string, tokenSource oauth2.TokenSource, query url.Values, payload any, out any, opts ...RequestOption) error {
@@ -665,13 +753,28 @@ func (c *Client) doBytes(ctx context.Context, method, realmID, requestPath strin
 // releases the rate-limiter slot.
 // On error the body is fully consumed and closed before returning.
 func (c *Client) doStream(ctx context.Context, method, realmID, requestPath string, tokenSource oauth2.TokenSource, query url.Values, accept string, opts ...RequestOption) (io.ReadCloser, error) {
+	stream, sent, err := c.openStream(ctx, method, realmID, requestPath, tokenSource, query, accept, opts...)
+	again, refused := afterUnauthorized(err, tokenSource, sent, nil)
+	if refused != nil {
+		return nil, refused
+	}
+	if again {
+		stream, _, err = c.openStream(ctx, method, realmID, requestPath, tokenSource, query, accept, opts...)
+	}
+	return stream, err
+}
+
+// openStream asks for a stream once. It also returns the access token the
+// request carried.
+func (c *Client) openStream(ctx context.Context, method, realmID, requestPath string, tokenSource oauth2.TokenSource, query url.Values, accept string, opts ...RequestOption) (io.ReadCloser, string, error) {
 	ctx, cancel := c.transferContext(ctx)
 
 	req, requestID, release, err := c.prepareRequest(ctx, method, realmID, requestPath, tokenSource, query, nil, "", accept, opts...)
 	if err != nil {
 		cancel()
-		return nil, err
+		return nil, "", err
 	}
+	sent := strings.TrimPrefix(req.Header.Get("Authorization"), "Bearer ")
 
 	// Release the transfer deadline together with the rate-limiter slot —
 	// either on an error path below or when the returned stream is closed.
@@ -684,7 +787,7 @@ func (c *Client) doStream(ctx context.Context, method, realmID, requestPath stri
 	resp, err := c.transferClient.Do(req)
 	if err != nil {
 		release()
-		return nil, fmt.Errorf("failed to make request: %w", err)
+		return nil, sent, fmt.Errorf("failed to make request: %w", err)
 	}
 
 	// On non-2xx responses read the body to build a useful error, then close
@@ -695,14 +798,14 @@ func (c *Client) doStream(ctx context.Context, method, realmID, requestPath stri
 		release()
 		apiErr := newAPIError(resp.StatusCode, resp.Header, rawBody)
 		if resp.StatusCode == http.StatusTooManyRequests {
-			return nil, RateLimitError{
+			return nil, sent, RateLimitError{
 				APIError:   *apiErr,
 				RealmID:    realmID,
 				RequestID:  requestID,
 				RetryAfter: resp.Header.Get("Retry-After"),
 			}
 		}
-		return nil, apiErr
+		return nil, sent, apiErr
 	}
 
 	// Wrap in a gzip reader if the server compressed the response. Chain the
@@ -711,10 +814,10 @@ func (c *Client) doStream(ctx context.Context, method, realmID, requestPath stri
 	if err != nil {
 		resp.Body.Close()
 		release()
-		return nil, fmt.Errorf("failed to create response reader: %w", err)
+		return nil, sent, fmt.Errorf("failed to create response reader: %w", err)
 	}
 
-	return &streamReadCloser{ReadCloser: reader, release: release}, nil
+	return &streamReadCloser{ReadCloser: reader, release: release}, sent, nil
 }
 
 // doMultipart executes a multipart/form-data POST request and returns the
