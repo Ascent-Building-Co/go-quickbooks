@@ -95,6 +95,7 @@ func TestRateLimitErrorMessageNamesTheFaultCode(t *testing.T) {
 func TestRefusedFaults(t *testing.T) {
 	assert.ErrorIs(t, faultError(CodeInvalidLength), ErrRefused)
 	assert.ErrorIs(t, fmt.Errorf("update customer 11: %w", faultError("6000", CodeInvalidLength)), ErrRefused)
+	assert.ErrorIs(t, faultError(CodeDuplicateName), ErrRefused)
 
 	// A stale or missing object is its own kind, whatever else is said.
 	assert.NotErrorIs(t, faultError(CodeStaleObject), ErrRefused)

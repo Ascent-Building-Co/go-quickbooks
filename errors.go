@@ -48,6 +48,10 @@ const (
 	// supported length", answered with status 400 (seen 2026-12-05 for a
 	// CompanyName of 102 characters).
 	CodeInvalidLength = "2050"
+	// CodeDuplicateName is "Duplicate Name Exists Error", answered with
+	// status 400 (seen 2026-12-07 for a customer created with a
+	// DisplayName another customer has).
+	CodeDuplicateName = "6240"
 	// CodeStaleObject is "Stale Object Error", answered with status 400.
 	CodeStaleObject = "5010"
 )
@@ -131,7 +135,7 @@ func (e *APIError) HasCode(code string) bool {
 
 // refusalCodes are the fault codes that mean the request will never be
 // accepted as it is. A code is added once it has been seen to mean that.
-var refusalCodes = []string{CodeInvalidLength}
+var refusalCodes = []string{CodeInvalidLength, CodeDuplicateName}
 
 // Is makes errors.Is true for the kinds of fault above when the response
 // means them.
