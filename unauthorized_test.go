@@ -174,6 +174,55 @@ func TestA401WithTheCallersOwnTokenSourceIsLeftAlone(t *testing.T) {
 	assert.Equal(t, []string{"access-1"}, a.sent())
 }
 
+// wrapped is a caller's wrapper around one of the library's sources. bare
+// hides Rejected; passing does what TokenRejecter asks.
+type bare struct{ oauth2.TokenSource }
+
+type passing struct {
+	oauth2.TokenSource
+	told []error
+}
+
+func (p *passing) Rejected(accessToken string) (bool, error) {
+	fresh, err := p.TokenSource.(TokenRejecter).Rejected(accessToken)
+	p.told = append(p.told, err)
+	return fresh, err
+}
+
+// A wrapper that passes Rejected on keeps the refresh, and is the one told
+// of a refusal. One that doesn't is used as it is.
+func TestA401ThroughAWrappedTokenSource(t *testing.T) {
+	a := newCompany(t, "access-2")
+	e := newTokenEndpoint(t, refreshed)
+	c := a.client(t, e)
+	inner, err := c.WatchedTokenSource(context.Background(), live(), func(*oauth2.Token) {})
+	require.NoError(t, err)
+	require.Implements(t, (*TokenRejecter)(nil), inner)
+	stock, err := c.TokenSource(context.Background(), live())
+	require.NoError(t, err)
+	require.Implements(t, (*TokenRejecter)(nil), stock)
+
+	_, err = c.Company("123", bare{inner}).Customers().Get(context.Background(), "11")
+	assert.ErrorIs(t, err, ErrUnauthorized)
+	assert.Equal(t, []string{"access-1"}, a.sent())
+
+	wrapper := &passing{TokenSource: inner}
+	_, err = c.Company("123", wrapper).Customers().Get(context.Background(), "11")
+	require.NoError(t, err)
+	assert.Equal(t, []string{"access-1", "access-1", "access-2"}, a.sent())
+	assert.Equal(t, []error{nil}, wrapper.told)
+
+	refused := newTokenEndpoint(t, invalidGrant)
+	c = newCompany(t).client(t, refused)
+	inner, err = c.WatchedTokenSource(context.Background(), live(), func(*oauth2.Token) {})
+	require.NoError(t, err)
+	wrapper = &passing{TokenSource: inner}
+	_, err = c.Company("123", wrapper).Customers().Get(context.Background(), "11")
+	assert.ErrorIs(t, err, ErrTokenRefused)
+	require.Len(t, wrapper.told, 1)
+	assert.ErrorIs(t, wrapper.told[0], ErrTokenRefused)
+}
+
 // Only a 401 says the token wasn't accepted.
 func TestAnotherRefusalDoesNotRefresh(t *testing.T) {
 	for _, status := range []int{http.StatusForbidden, http.StatusBadRequest, http.StatusInternalServerError} {

@@ -33,7 +33,8 @@ import (
 // new token doesn't cure comes back as ErrUnauthorized, and a token is not
 // refreshed for a 401 within a minute of its last refresh. A request whose
 // body can't be read twice is not sent again, though the token is still
-// refreshed. Requires WithOAuthConfig.
+// refreshed. A token source that wraps this one must pass Rejected on to
+// keep this: see TokenRejecter. Requires WithOAuthConfig.
 func (c *Client) WatchedTokenSource(ctx context.Context, token *oauth2.Token, changed func(*oauth2.Token)) (oauth2.TokenSource, error) {
 	if c.oauthConfig == nil {
 		return nil, ErrOAuthConfigNotSet
@@ -105,11 +106,11 @@ func (s *refreshingSource) refresh() error {
 	return nil
 }
 
-// rejected is told that the API answered 401 to accessToken. It reports
+// Rejected is told that the API answered 401 to accessToken. It reports
 // whether there is now another token to send the request with: one that a
 // refresh for another request brought meanwhile, or one refreshed here. A
 // refresh Intuit refuses is ErrTokenRefused.
-func (s *refreshingSource) rejected(accessToken string) (bool, error) {
+func (s *refreshingSource) Rejected(accessToken string) (bool, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.token.AccessToken != accessToken {

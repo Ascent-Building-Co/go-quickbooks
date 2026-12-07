@@ -63,6 +63,14 @@ Two things it does that `oauth2.Config.TokenSource` doesn't:
 
 A token source of your own, passed to `Company`, is used as it is: a 401 is returned as `ErrUnauthorized`.
 
+That includes one that wraps the source `TokenSource` gave you, which hides the refresh from the client. To keep it, give the wrapper a `Rejected` method that passes the call on (`TokenRejecter`):
+
+```go
+func (w wrapper) Rejected(accessToken string) (bool, error) {
+    return w.TokenSource.(quickbooks.TokenRejecter).Rejected(accessToken)
+}
+```
+
 ### Keeping a token
 
 Intuit can replace the refresh token at any refresh, and the one before it stops working 24 hours later. A program that stores its token must store each new one. `WatchedTokenSource` is `TokenSource` with a function that is given every refreshed token before it is used:

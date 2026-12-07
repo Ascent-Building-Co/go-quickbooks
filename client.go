@@ -627,10 +627,19 @@ func (c *Client) doRequestWithClient(ctx context.Context, httpClient *http.Clien
 	return requestID, raw, err
 }
 
-// tokenRejecter is a token source that can be told the API refused an
-// access token: the ones TokenSource and WatchedTokenSource return.
-type tokenRejecter interface {
-	rejected(accessToken string) (bool, error)
+// TokenRejecter is a token source that can be told the API refused an
+// access token. The sources TokenSource and WatchedTokenSource return
+// implement it, and it is what makes a 401 lead to a refresh.
+//
+// A token source of the caller's own that wraps one of them hides this
+// from the client, and a 401 is then returned as it is. To keep the
+// refresh, the wrapper implements TokenRejecter and passes the call on. It
+// sees a refused refresh there too: Rejected's error is ErrTokenRefused,
+// and the request then fails with it.
+type TokenRejecter interface {
+	// Rejected is told that the API answered 401 to accessToken. fresh
+	// reports whether there is now another token to send the request with.
+	Rejected(accessToken string) (fresh bool, err error)
 }
 
 // afterUnauthorized decides what follows a request that failed with err,
@@ -647,11 +656,11 @@ func afterUnauthorized(err error, tokenSource oauth2.TokenSource, sent string, b
 	if !ok || apiErr.StatusCode != http.StatusUnauthorized {
 		return false, nil
 	}
-	source, ok := tokenSource.(tokenRejecter)
+	source, ok := tokenSource.(TokenRejecter)
 	if !ok {
 		return false, nil
 	}
-	fresh, err := source.rejected(sent)
+	fresh, err := source.Rejected(sent)
 	if errors.Is(err, ErrTokenRefused) {
 		return false, tokenError(err)
 	}
