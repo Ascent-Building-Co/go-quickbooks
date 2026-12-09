@@ -492,6 +492,18 @@ func (c *CompanyClient) TokenSource() oauth2.TokenSource {
 	return c.tokenSource
 }
 
+// Do sends one request to this company and decodes the JSON answer into
+// out, for what the typed services can't say: an entity or field this
+// package doesn't model, or a body that must hold an explicit null or
+// empty value, which the typed structs leave out. path is relative to the
+// company, such as "customer". payload is encoded as JSON (a
+// json.RawMessage is sent as it is) and may be nil; out may be nil. It
+// authenticates, limits, retries and reports faults as every other call
+// does.
+func (c *CompanyClient) Do(ctx context.Context, method, path string, query url.Values, payload any, out any, opts ...RequestOption) error {
+	return c.doJSON(ctx, method, path, query, payload, out, opts...)
+}
+
 func (c *CompanyClient) doJSON(ctx context.Context, method, path string, query url.Values, payload any, out any, opts ...RequestOption) error {
 	return c.client.doJSON(ctx, method, c.realmID, path, c.tokenSource, query, payload, out, opts...)
 }

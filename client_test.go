@@ -809,3 +809,55 @@ func TestTheTokenEndpointIsAskedOnceWithBasicAuth(t *testing.T) {
 	assert.Equal(t, "client-secret", gotPass)
 	assert.False(t, inBody, "the client's id or secret was sent in the body")
 }
+
+// Do sends a body as it is given, explicit nulls and empty strings
+// included, and decodes the answer into out.
+func TestCompanyClientDoSendsTheBodyAsGiven(t *testing.T) {
+	var gotPath, gotBody string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		raw, _ := io.ReadAll(r.Body)
+		gotPath, gotBody = r.Method+" "+r.URL.Path, string(raw)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"Customer":{"Id":"7","Notes":null}}`))
+	}))
+	defer srv.Close()
+	client, err := NewClient(WithBaseURL(srv.URL), WithNoRateLimiting())
+	if err != nil {
+		t.Fatal(err)
+	}
+	company := client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "t"}))
+
+	var out map[string]any
+	body := json.RawMessage(`{"Id":"7","sparse":true,"Notes":null,"CompanyName":""}`)
+	if err := company.Do(context.Background(), http.MethodPost, "customer", nil, body, &out); err != nil {
+		t.Fatal(err)
+	}
+	if gotPath != "POST /123/customer" {
+		t.Errorf("request = %q", gotPath)
+	}
+	if gotBody != string(body) {
+		t.Errorf("body = %s, want %s", gotBody, body)
+	}
+	if c, _ := out["Customer"].(map[string]any); c["Id"] != "7" {
+		t.Errorf("out = %v", out)
+	}
+}
+
+// A fault from Do is the error every other call gives.
+func TestCompanyClientDoReturnsAPIError(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write([]byte(`{"Fault":{"Error":[{"Message":"Stale Object Error","Detail":"x","code":"5010"}],"type":"ValidationFault"}}`))
+	}))
+	defer srv.Close()
+	client, err := NewClient(WithBaseURL(srv.URL), WithNoRateLimiting())
+	if err != nil {
+		t.Fatal(err)
+	}
+	company := client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "t"}))
+	err = company.Do(context.Background(), http.MethodPost, "customer", nil, json.RawMessage(`{}`), nil)
+	if !errors.Is(err, ErrStaleObject) {
+		t.Errorf("err = %v, want ErrStaleObject", err)
+	}
+}
