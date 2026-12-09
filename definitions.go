@@ -215,14 +215,20 @@ type ReferenceType struct {
 	Type  string `json:"type,omitempty"`
 }
 
+// Ptr returns a pointer to v, for the fields that are pointers so that a
+// value left out differs from one sent empty: a nil text field is left out
+// of a request, and a pointer to "" is sent as "", which clears the field
+// in a sparse update (QuickBooks ignores a null).
+func Ptr[T any](v T) *T { return &v }
+
 // TelephoneNumber holds a free-form phone number string.
 type TelephoneNumber struct {
-	FreeFormNumber string `json:"FreeFormNumber,omitempty"`
+	FreeFormNumber *string `json:"FreeFormNumber,omitempty"`
 }
 
 // WebsiteAddress holds a URI for a web address.
 type WebsiteAddress struct {
-	URI string `json:"URI,omitempty"`
+	URI *string `json:"URI,omitempty"`
 }
 
 // ContactInfo holds a typed contact entry, used for additional contact
@@ -304,10 +310,10 @@ type MemoRef struct {
 }
 
 type EmailAddress struct {
-	ID      string `json:"Id,omitempty"`
-	Address string `json:"Address,omitempty"`
-	Default *bool  `json:"Default,omitempty"`
-	Tag     string `json:"Tag,omitempty"`
+	ID      string  `json:"Id,omitempty"`
+	Address *string `json:"Address,omitempty"`
+	Default *bool   `json:"Default,omitempty"`
+	Tag     string  `json:"Tag,omitempty"`
 }
 
 type PhysicalAddress struct {

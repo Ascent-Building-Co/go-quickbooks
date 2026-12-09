@@ -32,16 +32,16 @@ type Customer struct {
 	MetaDataValue
 
 	// Conditionally required — at least one combination must produce a unique DisplayName.
-	DisplayName string `json:"DisplayName,omitempty"`
-	Title       string `json:"Title,omitempty"`
-	GivenName   string `json:"GivenName,omitempty"`
-	MiddleName  string `json:"MiddleName,omitempty"`
-	Suffix      string `json:"Suffix,omitempty"`
-	FamilyName  string `json:"FamilyName,omitempty"`
+	DisplayName *string `json:"DisplayName,omitempty"`
+	Title       *string `json:"Title,omitempty"`
+	GivenName   *string `json:"GivenName,omitempty"`
+	MiddleName  *string `json:"MiddleName,omitempty"`
+	Suffix      *string `json:"Suffix,omitempty"`
+	FamilyName  *string `json:"FamilyName,omitempty"`
 
 	// Optional
-	CompanyName             string                 `json:"CompanyName,omitempty"`
-	PrintOnCheckName        string                 `json:"PrintOnCheckName,omitempty"`
+	CompanyName             *string                `json:"CompanyName,omitempty"`
+	PrintOnCheckName        *string                `json:"PrintOnCheckName,omitempty"`
 	Active                  *bool                  `json:"Active,omitempty"`
 	PrimaryPhone            *TelephoneNumber       `json:"PrimaryPhone,omitempty"`
 	AlternatePhone          *TelephoneNumber       `json:"AlternatePhone,omitempty"`
@@ -51,7 +51,7 @@ type Customer struct {
 	WebAddr                 *WebsiteAddress        `json:"WebAddr,omitempty"`
 	BillAddr                *PhysicalAddress       `json:"BillAddr,omitempty"`
 	ShipAddr                *PhysicalAddress       `json:"ShipAddr,omitempty"`
-	Notes                   string                 `json:"Notes,omitempty"`
+	Notes                   *string                `json:"Notes,omitempty"`
 	Taxable                 *bool                  `json:"Taxable,omitempty"`
 	Balance                 json.Number            `json:"Balance,omitempty"`
 	BalanceWithJobs         json.Number            `json:"BalanceWithJobs,omitempty"`
@@ -67,12 +67,12 @@ type Customer struct {
 	BillWithParent          *bool                  `json:"BillWithParent,omitempty"`
 	Job                     *bool                  `json:"Job,omitempty"`
 	Source                  string                 `json:"Source,omitempty"`
-	ResaleNum               string                 `json:"ResaleNum,omitempty"`
-	PrimaryTaxIdentifier    string                 `json:"PrimaryTaxIdentifier,omitempty"`
-	SecondaryTaxIdentifier  string                 `json:"SecondaryTaxIdentifier,omitempty"`
-	BusinessNumber          string                 `json:"BusinessNumber,omitempty"`      // India locale only.
-	GSTIN                   string                 `json:"GSTIN,omitempty"`               // India locale only.
-	GSTRegistrationType     string                 `json:"GSTRegistrationType,omitempty"` // India locale only.
+	ResaleNum               *string                `json:"ResaleNum,omitempty"`
+	PrimaryTaxIdentifier    *string                `json:"PrimaryTaxIdentifier,omitempty"`
+	SecondaryTaxIdentifier  *string                `json:"SecondaryTaxIdentifier,omitempty"`
+	BusinessNumber          *string                `json:"BusinessNumber,omitempty"`      // India locale only.
+	GSTIN                   *string                `json:"GSTIN,omitempty"`               // India locale only.
+	GSTRegistrationType     *string                `json:"GSTRegistrationType,omitempty"` // India locale only.
 	TaxExemptionReasonId    TaxExemptionReasonEnum `json:"TaxExemptionReasonId,omitempty"`
 
 	// Read-only: set by the server.

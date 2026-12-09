@@ -160,7 +160,7 @@ func TestEstimateJSONDecodesV75Fields(t *testing.T) {
 	assert.Equal(t, "3", est.CustomerRef.Value)
 
 	require.NotNil(t, est.BillEmail)
-	assert.Equal(t, "Cool_Cars@intuit.com", est.BillEmail.Address)
+	assert.Equal(t, Ptr("Cool_Cars@intuit.com"), est.BillEmail.Address)
 
 	require.NotNil(t, est.ProjectRef)
 	assert.Equal(t, "39298034", est.ProjectRef.Value)

@@ -32,7 +32,7 @@ func TestCustomerServiceGet(t *testing.T) {
 	assert.Equal(t, EntityCustomer, cust.EntityName())
 	assert.Equal(t, "Active", cust.CDCStatus())
 	assert.Equal(t, "QBO", cust.CDCDomain())
-	assert.Equal(t, "Bill's Windsurf Shop", cust.DisplayName)
+	assert.Equal(t, Ptr("Bill's Windsurf Shop"), cust.DisplayName)
 	assert.Equal(t, "Bill's Windsurf Shop", cust.FullyQualifiedName)
 }
 
@@ -125,14 +125,14 @@ func TestCustomerJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, cust.MetaData)
 	require.NotNil(t, cust.MetaData.CreateTime)
 
-	assert.Equal(t, "Bill's Windsurf Shop", cust.DisplayName)
-	assert.Equal(t, "Mr", cust.Title)
-	assert.Equal(t, "Bill", cust.GivenName)
-	assert.Equal(t, "A", cust.MiddleName)
-	assert.Equal(t, "Lucchini", cust.FamilyName)
-	assert.Equal(t, "Jr", cust.Suffix)
-	assert.Equal(t, "Bill's Windsurf Shop", cust.CompanyName)
-	assert.Equal(t, "Bill's Windsurf Shop", cust.PrintOnCheckName)
+	assert.Equal(t, Ptr("Bill's Windsurf Shop"), cust.DisplayName)
+	assert.Equal(t, Ptr("Mr"), cust.Title)
+	assert.Equal(t, Ptr("Bill"), cust.GivenName)
+	assert.Equal(t, Ptr("A"), cust.MiddleName)
+	assert.Equal(t, Ptr("Lucchini"), cust.FamilyName)
+	assert.Equal(t, Ptr("Jr"), cust.Suffix)
+	assert.Equal(t, Ptr("Bill's Windsurf Shop"), cust.CompanyName)
+	assert.Equal(t, Ptr("Bill's Windsurf Shop"), cust.PrintOnCheckName)
 	assert.Equal(t, "Bill's Windsurf Shop", cust.FullyQualifiedName)
 	assert.Equal(t, 0, cust.Level)
 
@@ -148,22 +148,22 @@ func TestCustomerJSONDecodesV75Fields(t *testing.T) {
 	assert.Equal(t, "85.0", cust.Balance.String())
 	assert.Equal(t, "85.0", cust.BalanceWithJobs.String())
 	assert.Equal(t, "Print", cust.PreferredDeliveryMethod)
-	assert.Equal(t, "Preferred customer", cust.Notes)
+	assert.Equal(t, Ptr("Preferred customer"), cust.Notes)
 
 	require.NotNil(t, cust.PrimaryPhone)
-	assert.Equal(t, "(415) 444-6538", cust.PrimaryPhone.FreeFormNumber)
+	assert.Equal(t, Ptr("(415) 444-6538"), cust.PrimaryPhone.FreeFormNumber)
 	require.NotNil(t, cust.AlternatePhone)
-	assert.Equal(t, "(415) 444-6539", cust.AlternatePhone.FreeFormNumber)
+	assert.Equal(t, Ptr("(415) 444-6539"), cust.AlternatePhone.FreeFormNumber)
 	require.NotNil(t, cust.Mobile)
-	assert.Equal(t, "(415) 555-1234", cust.Mobile.FreeFormNumber)
+	assert.Equal(t, Ptr("(415) 555-1234"), cust.Mobile.FreeFormNumber)
 	require.NotNil(t, cust.Fax)
-	assert.Equal(t, "(415) 555-5678", cust.Fax.FreeFormNumber)
+	assert.Equal(t, Ptr("(415) 555-5678"), cust.Fax.FreeFormNumber)
 
 	require.NotNil(t, cust.PrimaryEmailAddr)
-	assert.Equal(t, "Surf@Intuit.com", cust.PrimaryEmailAddr.Address)
+	assert.Equal(t, Ptr("Surf@Intuit.com"), cust.PrimaryEmailAddr.Address)
 
 	require.NotNil(t, cust.WebAddr)
-	assert.Equal(t, "http://billswindsurfshop.com", cust.WebAddr.URI)
+	assert.Equal(t, Ptr("http://billswindsurfshop.com"), cust.WebAddr.URI)
 
 	require.NotNil(t, cust.BillAddr)
 	assert.Equal(t, "12 Ocean Dr.", cust.BillAddr.Line1)
@@ -218,15 +218,15 @@ func TestCustomerJSONDecodesSubCustomer(t *testing.T) {
 
 func TestCustomerRequestsMarshalWritablePayloads(t *testing.T) {
 	create := Customer{
-		DisplayName: "King's Groceries",
-		GivenName:   "James",
-		FamilyName:  "King",
-		CompanyName: "King Groceries",
+		DisplayName: Ptr("King's Groceries"),
+		GivenName:   Ptr("James"),
+		FamilyName:  Ptr("King"),
+		CompanyName: Ptr("King Groceries"),
 		PrimaryPhone: &TelephoneNumber{
-			FreeFormNumber: "(555) 555-5555",
+			FreeFormNumber: Ptr("(555) 555-5555"),
 		},
 		PrimaryEmailAddr: &EmailAddress{
-			Address: "jdrew@myemail.com",
+			Address: Ptr("jdrew@myemail.com"),
 		},
 	}
 
@@ -259,7 +259,7 @@ func TestCustomerServiceUpdateSparseInjectsSparseFlag(t *testing.T) {
 	customer := Customer{
 		IDValue:        IDValue{Id: "2"},
 		SyncTokenValue: SyncTokenValue{SyncTokenValue: "0"},
-		MiddleName:     "Mark",
+		MiddleName:     Ptr("Mark"),
 	}
 
 	_, err = client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).Customers().UpdateSparse(context.Background(), customer)
@@ -308,3 +308,30 @@ var (
 	_ SparseUpdater[Customer]   = (*CustomerService)(nil)
 	_ EntityCDCReader[Customer] = (*CustomerService)(nil)
 )
+
+// A text field left nil is left out of a sparse update, and one that
+// points at "" is sent as "", which is how QuickBooks is told to clear it
+// (sandbox, 2026-12-09: empty text clears a field and a null is ignored).
+func TestCustomerUpdateSparseSendsEmptyTextToClear(t *testing.T) {
+	var got map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		require.NoError(t, json.NewDecoder(r.Body).Decode(&got))
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"Customer":{"Id":"7","SyncToken":"3"}}`))
+	}))
+	defer srv.Close()
+	client, err := NewClient(WithBaseURL(srv.URL), WithNoRateLimiting())
+	require.NoError(t, err)
+	company := client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "t"}))
+
+	patch := Customer{CompanyName: Ptr(""), Notes: Ptr("call first"), PrimaryPhone: &TelephoneNumber{FreeFormNumber: Ptr("")}}
+	patch.Id, patch.SyncTokenValue.SyncTokenValue = "7", "2"
+	_, err = company.Customers().UpdateSparse(context.Background(), patch)
+	require.NoError(t, err)
+
+	assert.Equal(t, map[string]any{
+		"Id": "7", "SyncToken": "2", "sparse": true,
+		"CompanyName": "", "Notes": "call first",
+		"PrimaryPhone": map[string]any{"FreeFormNumber": ""},
+	}, got)
+}

@@ -153,7 +153,7 @@ func TestPurchaseOrderJSONDecodesV75Fields(t *testing.T) {
 	assert.Equal(t, "25.00", po.TotalAmt.String())
 
 	require.NotNil(t, po.POEmail)
-	assert.Equal(t, "vendor@example.com", po.POEmail.Address)
+	assert.Equal(t, Ptr("vendor@example.com"), po.POEmail.Address)
 	assert.Equal(t, "Open", po.POStatus)
 	assert.Equal(t, "Please ship ASAP", po.Memo)
 

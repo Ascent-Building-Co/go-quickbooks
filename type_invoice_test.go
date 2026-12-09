@@ -152,7 +152,7 @@ func TestInvoiceJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, invoice.BillAddr)
 	assert.Equal(t, "123 Main St", invoice.BillAddr.Line1)
 	require.NotNil(t, invoice.BillEmail)
-	assert.Equal(t, "billing@example.com", invoice.BillEmail.Address)
+	assert.Equal(t, Ptr("billing@example.com"), invoice.BillEmail.Address)
 	require.Len(t, invoice.Line, 2)
 	assert.Equal(t, SalesItemLineDetailType, invoice.Line[0].DetailType)
 	require.NotNil(t, invoice.Line[0].SalesItemLineDetail)
@@ -183,7 +183,7 @@ func TestInvoiceRequestsMarshalWritablePayloads(t *testing.T) {
 			},
 		}},
 		CustomerRef:        &ReferenceType{Value: "10"},
-		BillEmail:          &EmailAddress{Address: "billing@example.com"},
+		BillEmail:          &EmailAddress{Address: Ptr("billing@example.com")},
 		AllowOnlinePayment: boolPtr(true),
 	}
 

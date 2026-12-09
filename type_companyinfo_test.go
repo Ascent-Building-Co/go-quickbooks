@@ -138,11 +138,11 @@ func TestCompanyInfoJSONDecodesV75Fields(t *testing.T) {
 	assert.Equal(t, "PO Box 999", ci.CustomerCommunicationAddr.Line1)
 
 	require.NotNil(t, ci.PrimaryPhone)
-	assert.Equal(t, "(801) 555-1234", ci.PrimaryPhone.FreeFormNumber)
+	assert.Equal(t, Ptr("(801) 555-1234"), ci.PrimaryPhone.FreeFormNumber)
 	require.NotNil(t, ci.Email)
-	assert.Equal(t, "admin@example.com", ci.Email.Address)
+	assert.Equal(t, Ptr("admin@example.com"), ci.Email.Address)
 	require.NotNil(t, ci.WebAddr)
-	assert.Equal(t, "https://www.example.com", ci.WebAddr.URI)
+	assert.Equal(t, Ptr("https://www.example.com"), ci.WebAddr.URI)
 
 	require.NotNil(t, ci.CompanyStartDate)
 

@@ -171,7 +171,7 @@ func TestCreditMemoJSONDecodesV75Fields(t *testing.T) {
 	assert.Equal(t, "39298034", cm.ProjectRef.Value)
 
 	require.NotNil(t, cm.BillEmail)
-	assert.Equal(t, "Birds@Intuit.com", cm.BillEmail.Address)
+	assert.Equal(t, Ptr("Birds@Intuit.com"), cm.BillEmail.Address)
 
 	require.NotNil(t, cm.TxnDate)
 	assert.Equal(t, "2014-09-02", cm.TxnDate.String())

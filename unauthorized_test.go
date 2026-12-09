@@ -248,7 +248,7 @@ func TestA401SendsABodyAgainInFull(t *testing.T) {
 	src, err := c.WatchedTokenSource(context.Background(), live(), func(*oauth2.Token) {})
 	require.NoError(t, err)
 
-	_, err = c.Company("123", src).Customers().Create(context.Background(), Customer{DisplayName: "Ada"})
+	_, err = c.Company("123", src).Customers().Create(context.Background(), Customer{DisplayName: Ptr("Ada")})
 	require.NoError(t, err)
 	a.mu.Lock()
 	defer a.mu.Unlock()

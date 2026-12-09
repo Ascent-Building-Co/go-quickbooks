@@ -167,11 +167,11 @@ func TestVendorJSONDecodesV75Fields(t *testing.T) {
 	assert.False(t, *v.Vendor1099)
 
 	require.NotNil(t, v.PrimaryPhone)
-	assert.Equal(t, "(650) 555-7745", v.PrimaryPhone.FreeFormNumber)
+	assert.Equal(t, Ptr("(650) 555-7745"), v.PrimaryPhone.FreeFormNumber)
 	require.NotNil(t, v.PrimaryEmailAddr)
-	assert.Equal(t, "Books@Intuit.com", v.PrimaryEmailAddr.Address)
+	assert.Equal(t, Ptr("Books@Intuit.com"), v.PrimaryEmailAddr.Address)
 	require.NotNil(t, v.WebAddr)
-	assert.Equal(t, "http://www.booksbybessie.co", v.WebAddr.URI)
+	assert.Equal(t, Ptr("http://www.booksbybessie.co"), v.WebAddr.URI)
 	require.NotNil(t, v.BillAddr)
 	assert.Equal(t, "15 Main St.", v.BillAddr.Line1)
 	assert.Equal(t, "Palo Alto", v.BillAddr.City)
@@ -179,7 +179,7 @@ func TestVendorJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, v.OtherContactInfo)
 	assert.Equal(t, "TelephoneNumber", v.OtherContactInfo.Type)
 	require.NotNil(t, v.OtherContactInfo.Telephone)
-	assert.Equal(t, "(650) 555-9999", v.OtherContactInfo.Telephone.FreeFormNumber)
+	assert.Equal(t, Ptr("(650) 555-9999"), v.OtherContactInfo.Telephone.FreeFormNumber)
 
 	require.NotNil(t, v.APAccountRef)
 	assert.Equal(t, "49", v.APAccountRef.Value)

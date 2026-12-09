@@ -135,12 +135,12 @@ func TestEmployeeJSONDecodesV75Fields(t *testing.T) {
 	assert.False(t, *emp.Organization)
 
 	require.NotNil(t, emp.PrimaryPhone)
-	assert.Equal(t, "234-525-1234", emp.PrimaryPhone.FreeFormNumber)
+	assert.Equal(t, Ptr("234-525-1234"), emp.PrimaryPhone.FreeFormNumber)
 	require.NotNil(t, emp.Mobile)
-	assert.Equal(t, "415-555-9999", emp.Mobile.FreeFormNumber)
+	assert.Equal(t, Ptr("415-555-9999"), emp.Mobile.FreeFormNumber)
 
 	require.NotNil(t, emp.PrimaryEmailAddr)
-	assert.Equal(t, "bill.miller@example.com", emp.PrimaryEmailAddr.Address)
+	assert.Equal(t, Ptr("bill.miller@example.com"), emp.PrimaryEmailAddr.Address)
 
 	assert.Equal(t, "50.00", emp.CostRate.String())
 	assert.Equal(t, "75.00", emp.BillRate.String())
@@ -164,7 +164,7 @@ func TestEmployeeRequestsMarshalWritablePayloads(t *testing.T) {
 			PostalCode:             "93242",
 		},
 		PrimaryPhone: &TelephoneNumber{
-			FreeFormNumber: "408-525-1234",
+			FreeFormNumber: Ptr("408-525-1234"),
 		},
 	}
 
