@@ -60,8 +60,8 @@ type TimeActivity struct {
 	BillableStatus          BillableStatusEnum `json:"BillableStatus,omitempty"`
 	CostRate                json.Number        `json:"CostRate,omitempty"`
 	Taxable                 *bool              `json:"Taxable,omitempty"`
-	Description             string             `json:"Description,omitempty"`
-	TransactionLocationType string             `json:"TransactionLocationType,omitempty"` // France locale only.
+	Description             *string            `json:"Description,omitempty"`
+	TransactionLocationType *string            `json:"TransactionLocationType,omitempty"` // France locale only.
 }
 
 func (TimeActivity) EntityName() EntityName {

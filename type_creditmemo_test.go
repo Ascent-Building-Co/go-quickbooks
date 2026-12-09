@@ -159,7 +159,7 @@ func TestCreditMemoJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, cm.MetaData.CreateTime)
 
 	require.Len(t, cm.CustomField, 1)
-	assert.Equal(t, "Crew #", cm.CustomField[0].Name)
+	assert.Equal(t, Ptr("Crew #"), cm.CustomField[0].Name)
 
 	require.NotNil(t, cm.CustomerRef)
 	assert.Equal(t, "1", cm.CustomerRef.Value)
@@ -176,8 +176,8 @@ func TestCreditMemoJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, cm.TxnDate)
 	assert.Equal(t, "2014-09-02", cm.TxnDate.String())
 
-	assert.Equal(t, "1026", cm.DocNumber)
-	assert.Equal(t, "internal note", cm.PrivateNote)
+	assert.Equal(t, Ptr("1026"), cm.DocNumber)
+	assert.Equal(t, Ptr("internal note"), cm.PrivateNote)
 	assert.Equal(t, NeedToPrintStatus, cm.PrintStatus)
 	assert.Equal(t, EmailNotSetStatus, cm.EmailStatus)
 	require.NotNil(t, cm.ApplyTaxAfterDiscount)
@@ -188,21 +188,21 @@ func TestCreditMemoJSONDecodesV75Fields(t *testing.T) {
 	assert.Equal(t, "0", cm.RemainingCredit.String())
 
 	require.NotNil(t, cm.CustomerMemo)
-	assert.Equal(t, "Updated customer memo.", cm.CustomerMemo.Value)
+	assert.Equal(t, Ptr("Updated customer memo."), cm.CustomerMemo.Value)
 
 	require.NotNil(t, cm.BillAddr)
-	assert.Equal(t, "Amy Lauterbach", cm.BillAddr.Line1)
+	assert.Equal(t, Ptr("Amy Lauterbach"), cm.BillAddr.Line1)
 
 	require.NotNil(t, cm.ShipAddr)
-	assert.Equal(t, "4581 Finch St.", cm.ShipAddr.Line1)
-	assert.Equal(t, "Bayshore", cm.ShipAddr.City)
+	assert.Equal(t, Ptr("4581 Finch St."), cm.ShipAddr.Line1)
+	assert.Equal(t, Ptr("Bayshore"), cm.ShipAddr.City)
 
 	require.Len(t, cm.Line, 3)
 
 	// SalesItemLine
 	line0 := cm.Line[0]
 	assert.Equal(t, SalesItemLineDetailType, line0.DetailType)
-	assert.Equal(t, "Pest Control Services", line0.Description)
+	assert.Equal(t, Ptr("Pest Control Services"), line0.Description)
 	assert.Equal(t, "100.0", line0.Amount.String())
 	require.NotNil(t, line0.SalesItemLineDetail)
 	assert.Equal(t, "10", line0.SalesItemLineDetail.ItemRef.Value)

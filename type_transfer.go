@@ -34,9 +34,9 @@ type Transfer struct {
 	Amount         json.Number    `json:"Amount,omitempty"`
 
 	// Optional
-	PrivateNote             string `json:"PrivateNote,omitempty"`
-	TxnDate                 *Date  `json:"TxnDate,omitempty"`
-	TransactionLocationType string `json:"TransactionLocationType,omitempty"` // France locale only.
+	PrivateNote             *string `json:"PrivateNote,omitempty"`
+	TxnDate                 *Date   `json:"TxnDate,omitempty"`
+	TransactionLocationType *string `json:"TransactionLocationType,omitempty"` // France locale only.
 
 	// Read-only: set by the server.
 	RecurDataRef *ReferenceType `json:"RecurDataRef,omitempty"`

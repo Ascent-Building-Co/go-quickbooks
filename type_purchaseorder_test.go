@@ -138,9 +138,9 @@ func TestPurchaseOrderJSONDecodesV75Fields(t *testing.T) {
 
 	require.Len(t, po.CustomField, 1)
 	assert.Equal(t, "1", po.CustomField[0].DefinitionID)
-	assert.Equal(t, "102", po.CustomField[0].StringValue)
+	assert.Equal(t, Ptr("102"), po.CustomField[0].StringValue)
 
-	assert.Equal(t, "1005", po.DocNumber)
+	assert.Equal(t, Ptr("1005"), po.DocNumber)
 	require.NotNil(t, po.TxnDate)
 	assert.Equal(t, "2015-07-28", po.TxnDate.String())
 	require.NotNil(t, po.DueDate)
@@ -154,17 +154,17 @@ func TestPurchaseOrderJSONDecodesV75Fields(t *testing.T) {
 
 	require.NotNil(t, po.POEmail)
 	assert.Equal(t, Ptr("vendor@example.com"), po.POEmail.Address)
-	assert.Equal(t, "Open", po.POStatus)
-	assert.Equal(t, "Please ship ASAP", po.Memo)
+	assert.Equal(t, Ptr("Open"), po.POStatus)
+	assert.Equal(t, Ptr("Please ship ASAP"), po.Memo)
 
 	require.NotNil(t, po.ShipTo)
 	assert.Equal(t, "10", po.ShipTo.Value)
 	require.NotNil(t, po.ShipMethodRef)
 	assert.Equal(t, "FedEx", po.ShipMethodRef.Value)
 	require.NotNil(t, po.ShipAddr)
-	assert.Equal(t, "100 Main St", po.ShipAddr.Line1)
+	assert.Equal(t, Ptr("100 Main St"), po.ShipAddr.Line1)
 	require.NotNil(t, po.VendorAddr)
-	assert.Equal(t, "200 Oak St", po.VendorAddr.Line1)
+	assert.Equal(t, Ptr("200 Oak St"), po.VendorAddr.Line1)
 	assert.Equal(t, EmailNotSetStatus, po.EmailStatus)
 	assert.Equal(t, "1.0", po.ExchangeRate.String())
 
@@ -172,7 +172,7 @@ func TestPurchaseOrderJSONDecodesV75Fields(t *testing.T) {
 	line := po.Line[0]
 	assert.Equal(t, "1", line.ID())
 	assert.Equal(t, "1", line.LineNum.String())
-	assert.Equal(t, "Widget A", line.Description)
+	assert.Equal(t, Ptr("Widget A"), line.Description)
 	assert.Equal(t, "25.00", line.Amount.String())
 	assert.Equal(t, ItemBasedExpenseLineDetailType, line.DetailType)
 	require.NotNil(t, line.ItemBasedExpenseLineDetail)

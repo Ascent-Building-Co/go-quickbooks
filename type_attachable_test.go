@@ -31,7 +31,7 @@ func TestAttachableServiceGet(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "5000000000000010341", att.ID())
 	assert.Equal(t, EntityAttachable, att.EntityName())
-	assert.Equal(t, "This is an attached note.", att.Note)
+	assert.Equal(t, Ptr("This is an attached note."), att.Note)
 }
 
 func TestAttachableServiceQueryUsesQueryOptions(t *testing.T) {
@@ -86,8 +86,8 @@ func TestAttachableJSONDecodesNoteAttachment(t *testing.T) {
 	require.NotNil(t, att.MetaData)
 	require.NotNil(t, att.MetaData.CreateTime)
 
-	assert.Equal(t, "This is an attached note.", att.Note)
-	assert.Equal(t, "expense-q4", att.Tag)
+	assert.Equal(t, Ptr("This is an attached note."), att.Note)
+	assert.Equal(t, Ptr("expense-q4"), att.Tag)
 	assert.Empty(t, att.FileName)
 	assert.Empty(t, att.FileAccessUri)
 
@@ -133,20 +133,20 @@ func TestAttachableJSONDecodesFileAttachment(t *testing.T) {
 
 	att := envelope.Attachable
 	assert.Equal(t, "100000000004190865", att.ID())
-	assert.Equal(t, "receipt_nov15.jpg", att.FileName)
+	assert.Equal(t, Ptr("receipt_nov15.jpg"), att.FileName)
 	assert.Equal(t, ContentTypeJPEG, att.ContentType)
 	assert.Equal(t, ReceiptAttachableCategory, att.Category)
 	assert.Equal(t, "1594261", att.Size.String())
-	assert.Equal(t, "https://qbo.intuit.com/qbo39/files/...", att.FileAccessUri)
-	assert.Equal(t, "https://qbo.intuit.com/qbo39/files/thumb/...", att.ThumbnailFileAccessUri)
-	assert.Equal(t, "https://s3.amazonaws.com/...?Expires=123", att.TempDownloadUri)
-	assert.Equal(t, "https://s3.amazonaws.com/.../thumb?Expires=123", att.ThumbnailTempDownloadUri)
+	assert.Equal(t, Ptr("https://qbo.intuit.com/qbo39/files/..."), att.FileAccessUri)
+	assert.Equal(t, Ptr("https://qbo.intuit.com/qbo39/files/thumb/..."), att.ThumbnailFileAccessUri)
+	assert.Equal(t, Ptr("https://s3.amazonaws.com/...?Expires=123"), att.TempDownloadUri)
+	assert.Equal(t, Ptr("https://s3.amazonaws.com/.../thumb?Expires=123"), att.ThumbnailTempDownloadUri)
 	assert.Empty(t, att.Note)
 }
 
 func TestAttachableRequestsMarshalWritablePayloads(t *testing.T) {
 	create := Attachable{
-		Note: "This is an attached note.",
+		Note: Ptr("This is an attached note."),
 		AttachableRef: []AttachableRef{{
 			EntityRef:     &ReferenceType{Type: "Invoice", Value: "95"},
 			IncludeOnSend: boolPtr(false),
@@ -221,7 +221,7 @@ func TestAttachableUploadBuildsMultipartRequest(t *testing.T) {
 	require.NoError(t, err)
 
 	meta := Attachable{
-		FileName:    "receipt.jpg",
+		FileName:    Ptr("receipt.jpg"),
 		ContentType: "image/jpeg",
 		AttachableRef: []AttachableRef{{
 			EntityRef: &ReferenceType{Type: "Invoice", Value: "95"},
@@ -234,7 +234,7 @@ func TestAttachableUploadBuildsMultipartRequest(t *testing.T) {
 	require.Len(t, result, 1)
 
 	assert.Equal(t, "100000000004190865", result[0].ID())
-	assert.Equal(t, "receipt.jpg", result[0].FileName)
+	assert.Equal(t, Ptr("receipt.jpg"), result[0].FileName)
 	assert.Equal(t, "42", result[0].Size.String())
 
 	// Verify the request had the correct multipart content type.
@@ -263,8 +263,8 @@ func TestAttachableUploadMultipleFiles(t *testing.T) {
 
 	result, err := client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "t"})).Attachables().Upload(
 		context.Background(),
-		UploadFile{Meta: Attachable{FileName: "a.pdf"}, Content: strings.NewReader("PDF-BYTES")},
-		UploadFile{Meta: Attachable{FileName: "b.png"}, Content: strings.NewReader("PNG-BYTES")},
+		UploadFile{Meta: Attachable{FileName: Ptr("a.pdf")}, Content: strings.NewReader("PDF-BYTES")},
+		UploadFile{Meta: Attachable{FileName: Ptr("b.png")}, Content: strings.NewReader("PNG-BYTES")},
 	)
 	require.NoError(t, err)
 	require.Len(t, result, 2)
@@ -293,7 +293,7 @@ func TestAttachableUploadRejectsUnsupportedType(t *testing.T) {
 
 	_, err = client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "t"})).Attachables().Upload(
 		context.Background(),
-		UploadFile{Meta: Attachable{FileName: "icon.svg"}, Content: strings.NewReader("<svg/>")},
+		UploadFile{Meta: Attachable{FileName: Ptr("icon.svg")}, Content: strings.NewReader("<svg/>")},
 	)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "unsupported type")
@@ -314,7 +314,7 @@ func TestAttachableUploadRejectsOversizeFile(t *testing.T) {
 
 	_, err = client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "t"})).Attachables().Upload(
 		context.Background(),
-		UploadFile{Meta: Attachable{FileName: "big.txt"}, Content: strings.NewReader("0123456789")}, // 10 bytes > 8
+		UploadFile{Meta: Attachable{FileName: Ptr("big.txt")}, Content: strings.NewReader("0123456789")}, // 10 bytes > 8
 	)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "per-file limit")
@@ -333,7 +333,7 @@ func TestAttachableUploadErrorsOnEmptyResponseEntry(t *testing.T) {
 
 	_, err = client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "t"})).Attachables().Upload(
 		context.Background(),
-		UploadFile{Meta: Attachable{FileName: "a.pdf"}, Content: strings.NewReader("x")},
+		UploadFile{Meta: Attachable{FileName: Ptr("a.pdf")}, Content: strings.NewReader("x")},
 	)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "no attachable")

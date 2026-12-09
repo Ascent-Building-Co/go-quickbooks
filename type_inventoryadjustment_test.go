@@ -98,8 +98,8 @@ func TestInventoryAdjustmentJSONDecodesV75Fields(t *testing.T) {
 	ia := envelope.InventoryAdjustment
 	assert.Equal(t, "1455000081", ia.ID())
 	assert.Equal(t, "0", ia.SyncToken())
-	assert.Equal(t, "27", ia.DocNumber)
-	assert.Equal(t, "Memo 1", ia.PrivateNote)
+	assert.Equal(t, Ptr("27"), ia.DocNumber)
+	assert.Equal(t, Ptr("Memo 1"), ia.PrivateNote)
 
 	require.NotNil(t, ia.TxnDate)
 	assert.Equal(t, "2024-05-02", ia.TxnDate.String())
@@ -123,7 +123,7 @@ func TestInventoryAdjustmentJSONDecodesV75Fields(t *testing.T) {
 func TestInventoryAdjustmentRequestsMarshalWritablePayloads(t *testing.T) {
 	create := InventoryAdjustment{
 		AdjustAccountRef: &ReferenceType{Value: "91"},
-		PrivateNote:      "Memo 1",
+		PrivateNote:      Ptr("Memo 1"),
 		TxnDate:          &Date{Time: time.Date(2024, 5, 2, 0, 0, 0, 0, time.UTC)},
 		Line: []InventoryAdjustmentLine{
 			{
@@ -206,7 +206,7 @@ func TestInventoryAdjustmentServiceUpdateSparseInjectsSparseFlag(t *testing.T) {
 	ia := InventoryAdjustment{
 		IDValue:        IDValue{Id: "1455000036"},
 		SyncTokenValue: SyncTokenValue{SyncTokenValue: "0"},
-		PrivateNote:    "Update 1",
+		PrivateNote:    Ptr("Update 1"),
 	}
 
 	updated, err := client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).InventoryAdjustments().UpdateSparse(context.Background(), ia)

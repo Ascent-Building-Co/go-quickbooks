@@ -49,9 +49,9 @@ type AccountingInfoPrefs struct {
 	ClassTrackingPerTxn     *bool     `json:"ClassTrackingPerTxn,omitempty"`
 	ClassTrackingPerTxnLine *bool     `json:"ClassTrackingPerTxnLine,omitempty"`
 	TrackDepartments        *bool     `json:"TrackDepartments,omitempty"`
-	TaxForm                 string    `json:"TaxForm,omitempty"`
-	CustomerTerminology     string    `json:"CustomerTerminology,omitempty"`
-	DepartmentTerminology   string    `json:"DepartmentTerminology,omitempty"`
+	TaxForm                 *string   `json:"TaxForm,omitempty"`
+	CustomerTerminology     *string   `json:"CustomerTerminology,omitempty"`
+	DepartmentTerminology   *string   `json:"DepartmentTerminology,omitempty"`
 	BookCloseDate           *Date     `json:"BookCloseDate,omitempty"`
 }
 
@@ -72,9 +72,9 @@ type SalesFormsPrefs struct {
 	ETransactionPaymentEnabled *bool                         `json:"ETransactionPaymentEnabled,omitempty"`
 	ETransactionAttachPDF      *bool                         `json:"ETransactionAttachPDF,omitempty"`
 	ETransactionEnabledStatus  ETransactionEnabledStatusEnum `json:"ETransactionEnabledStatus,omitempty"`
-	DefaultCustomerMessage     string                        `json:"DefaultCustomerMessage,omitempty"`
+	DefaultCustomerMessage     *string                       `json:"DefaultCustomerMessage,omitempty"`
 	DefaultTerms               *ReferenceType                `json:"DefaultTerms,omitempty"`
-	DefaultDiscountAccount     string                        `json:"DefaultDiscountAccount,omitempty"`
+	DefaultDiscountAccount     *string                       `json:"DefaultDiscountAccount,omitempty"`
 	CustomField                []CustomField                 `json:"CustomField,omitempty"`
 }
 

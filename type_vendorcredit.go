@@ -41,15 +41,15 @@ type VendorCredit struct {
 	GlobalTaxCalculation GlobalTaxCalculationEnum `json:"GlobalTaxCalculation,omitempty"`
 
 	// Optional
-	DocNumber               string           `json:"DocNumber,omitempty"`
-	PrivateNote             string           `json:"PrivateNote,omitempty"`
+	DocNumber               *string          `json:"DocNumber,omitempty"`
+	PrivateNote             *string          `json:"PrivateNote,omitempty"`
 	LinkedTxn               []LinkedTxn      `json:"LinkedTxn,omitempty"`
 	ExchangeRate            json.Number      `json:"ExchangeRate,omitempty"`
 	APAccountRef            *ReferenceType   `json:"APAccountRef,omitempty"`
 	DepartmentRef           *ReferenceType   `json:"DepartmentRef,omitempty"`
 	TxnDate                 *Date            `json:"TxnDate,omitempty"`
 	IncludeInAnnualTPAR     *bool            `json:"IncludeInAnnualTPAR,omitempty"`
-	TransactionLocationType string           `json:"TransactionLocationType,omitempty"` // France locale only.
+	TransactionLocationType *string          `json:"TransactionLocationType,omitempty"` // France locale only.
 	Balance                 json.Number      `json:"Balance,omitempty"`
 	VendorAddr              *PhysicalAddress `json:"VendorAddr,omitempty"`
 
@@ -72,7 +72,7 @@ type VendorCreditLine struct {
 	IDValue
 
 	LineNum                       json.Number                    `json:"LineNum,omitempty"`
-	Description                   string                         `json:"Description,omitempty"`
+	Description                   *string                        `json:"Description,omitempty"`
 	Amount                        json.Number                    `json:"Amount,omitempty"`
 	DetailType                    LineDetailType                 `json:"DetailType,omitempty"`
 	ProjectRef                    *ReferenceType                 `json:"ProjectRef,omitempty"`

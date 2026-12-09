@@ -48,17 +48,17 @@ type Payment struct {
 	ProjectRef  *ReferenceType `json:"ProjectRef,omitempty"`
 
 	// Optional
-	PrivateNote             string             `json:"PrivateNote,omitempty"`
+	PrivateNote             *string            `json:"PrivateNote,omitempty"`
 	PaymentMethodRef        *ReferenceType     `json:"PaymentMethodRef,omitempty"`
 	UnappliedAmt            json.Number        `json:"UnappliedAmt,omitempty"`
 	DepositToAccountRef     *ReferenceType     `json:"DepositToAccountRef,omitempty"`
 	ExchangeRate            json.Number        `json:"ExchangeRate,omitempty"`
 	Line                    []PaymentLine      `json:"Line,omitempty"`
-	TxnSource               string             `json:"TxnSource,omitempty"`
-	PaymentRefNum           string             `json:"PaymentRefNum,omitempty"`
+	TxnSource               *string            `json:"TxnSource,omitempty"`
+	PaymentRefNum           *string            `json:"PaymentRefNum,omitempty"`
 	TxnDate                 *Date              `json:"TxnDate,omitempty"`
 	CreditCardPayment       *PaymentCreditCard `json:"CreditCardPayment,omitempty"`
-	TransactionLocationType string             `json:"TransactionLocationType,omitempty"` // France locale only.
+	TransactionLocationType *string            `json:"TransactionLocationType,omitempty"` // France locale only.
 	ProcessPayment          *bool              `json:"ProcessPayment,omitempty"`
 
 	// Read-only: set by the server.

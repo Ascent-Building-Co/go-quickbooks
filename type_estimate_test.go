@@ -154,7 +154,7 @@ func TestEstimateJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, est.MetaData.CreateTime)
 
 	require.Len(t, est.CustomField, 1)
-	assert.Equal(t, "Crew #", est.CustomField[0].Name)
+	assert.Equal(t, Ptr("Crew #"), est.CustomField[0].Name)
 
 	require.NotNil(t, est.CustomerRef)
 	assert.Equal(t, "3", est.CustomerRef.Value)
@@ -177,26 +177,26 @@ func TestEstimateJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, est.AcceptedDate)
 	assert.Equal(t, "2015-03-27", est.AcceptedDate.String())
 
-	assert.Equal(t, "1001", est.DocNumber)
-	assert.Equal(t, "internal note", est.PrivateNote)
+	assert.Equal(t, Ptr("1001"), est.DocNumber)
+	assert.Equal(t, Ptr("internal note"), est.PrivateNote)
 	assert.Equal(t, EstimatePending, est.TxnStatus)
 	assert.Equal(t, NeedToPrintStatus, est.PrintStatus)
 	assert.Equal(t, EmailNotSetStatus, est.EmailStatus)
-	assert.Equal(t, "John Doe", est.AcceptedBy)
+	assert.Equal(t, Ptr("John Doe"), est.AcceptedBy)
 	require.NotNil(t, est.ApplyTaxAfterDiscount)
 	assert.False(t, *est.ApplyTaxAfterDiscount)
 
 	assert.Equal(t, "31.5", est.TotalAmt.String())
 
 	require.NotNil(t, est.CustomerMemo)
-	assert.Equal(t, "Thank you for your business and have a great day!", est.CustomerMemo.Value)
+	assert.Equal(t, Ptr("Thank you for your business and have a great day!"), est.CustomerMemo.Value)
 
 	require.NotNil(t, est.BillAddr)
-	assert.Equal(t, "65 Ocean Dr.", est.BillAddr.Line1)
-	assert.Equal(t, "Half Moon Bay", est.BillAddr.City)
+	assert.Equal(t, Ptr("65 Ocean Dr."), est.BillAddr.Line1)
+	assert.Equal(t, Ptr("Half Moon Bay"), est.BillAddr.City)
 
 	require.NotNil(t, est.ShipAddr)
-	assert.Equal(t, "65 Ocean Dr.", est.ShipAddr.Line1)
+	assert.Equal(t, Ptr("65 Ocean Dr."), est.ShipAddr.Line1)
 
 	require.Len(t, est.LinkedTxn, 1)
 	assert.Equal(t, "95", est.LinkedTxn[0].TxnID)
@@ -207,7 +207,7 @@ func TestEstimateJSONDecodesV75Fields(t *testing.T) {
 	// SalesItemLine
 	line0 := est.Line[0]
 	assert.Equal(t, SalesItemLineDetailType, line0.DetailType)
-	assert.Equal(t, "Pest Control Services", line0.Description)
+	assert.Equal(t, Ptr("Pest Control Services"), line0.Description)
 	assert.Equal(t, "35.0", line0.Amount.String())
 	require.NotNil(t, line0.SalesItemLineDetail)
 	assert.Equal(t, "10", line0.SalesItemLineDetail.ItemRef.Value)
@@ -271,7 +271,7 @@ func TestEstimateServiceUpdateSparseInjectsSparseFlag(t *testing.T) {
 	estimate := Estimate{
 		IDValue:        IDValue{Id: "41"},
 		SyncTokenValue: SyncTokenValue{SyncTokenValue: "3"},
-		CustomerMemo:   &MemoRef{Value: "An updated memo."},
+		CustomerMemo:   &MemoRef{Value: Ptr("An updated memo.")},
 	}
 
 	_, err = client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).Estimates().UpdateSparse(context.Background(), estimate)

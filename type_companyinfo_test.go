@@ -30,12 +30,12 @@ func TestCompanyInfoServiceGet(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "123", ci.ID())
 	assert.Equal(t, EntityCompanyInfo, ci.EntityName())
-	assert.Equal(t, "Sandbox Company_US_1", ci.CompanyName)
+	assert.Equal(t, Ptr("Sandbox Company_US_1"), ci.CompanyName)
 	assert.Equal(t, MonthJanuary, ci.FiscalYearStartMonth)
-	assert.Equal(t, "US", ci.Country)
+	assert.Equal(t, Ptr("US"), ci.Country)
 	require.NotNil(t, ci.CompanyAddr)
-	assert.Equal(t, "2500 Lake Park Blvd", ci.CompanyAddr.Line1)
-	assert.Equal(t, "Salt Lake City", ci.CompanyAddr.City)
+	assert.Equal(t, Ptr("2500 Lake Park Blvd"), ci.CompanyAddr.Line1)
+	assert.Equal(t, Ptr("Salt Lake City"), ci.CompanyAddr.City)
 }
 
 func TestCompanyInfoServiceUpdateSparseInjectsSparseFlag(t *testing.T) {
@@ -56,7 +56,7 @@ func TestCompanyInfoServiceUpdateSparseInjectsSparseFlag(t *testing.T) {
 	ci := CompanyInfo{}
 	ci.Id = "123"
 	ci.SyncTokenValue = SyncTokenValue{"0"}
-	ci.CompanyName = "Sandbox Company_US_1"
+	ci.CompanyName = Ptr("Sandbox Company_US_1")
 
 	_, err = client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).CompanyInfo().UpdateSparse(context.Background(), ci)
 	require.NoError(t, err)
@@ -120,22 +120,22 @@ func TestCompanyInfoJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, ci.MetaData)
 	require.NotNil(t, ci.MetaData.CreateTime)
 
-	assert.Equal(t, "Sandbox Company_US_1", ci.CompanyName)
-	assert.Equal(t, "Sandbox Legal Name LLC", ci.LegalName)
-	assert.Equal(t, "US", ci.Country)
-	assert.Equal(t, "en", ci.SupportedLanguages)
-	assert.Equal(t, "12-3456789", ci.EmployerId)
+	assert.Equal(t, Ptr("Sandbox Company_US_1"), ci.CompanyName)
+	assert.Equal(t, Ptr("Sandbox Legal Name LLC"), ci.LegalName)
+	assert.Equal(t, Ptr("US"), ci.Country)
+	assert.Equal(t, Ptr("en"), ci.SupportedLanguages)
+	assert.Equal(t, Ptr("12-3456789"), ci.EmployerId)
 	assert.Equal(t, MonthJanuary, ci.FiscalYearStartMonth)
 
 	require.NotNil(t, ci.CompanyAddr)
-	assert.Equal(t, "2500 Lake Park Blvd", ci.CompanyAddr.Line1)
-	assert.Equal(t, "Salt Lake City", ci.CompanyAddr.City)
+	assert.Equal(t, Ptr("2500 Lake Park Blvd"), ci.CompanyAddr.Line1)
+	assert.Equal(t, Ptr("Salt Lake City"), ci.CompanyAddr.City)
 
 	require.NotNil(t, ci.LegalAddr)
-	assert.Equal(t, "123 Legal St.", ci.LegalAddr.Line1)
+	assert.Equal(t, Ptr("123 Legal St."), ci.LegalAddr.Line1)
 
 	require.NotNil(t, ci.CustomerCommunicationAddr)
-	assert.Equal(t, "PO Box 999", ci.CustomerCommunicationAddr.Line1)
+	assert.Equal(t, Ptr("PO Box 999"), ci.CustomerCommunicationAddr.Line1)
 
 	require.NotNil(t, ci.PrimaryPhone)
 	assert.Equal(t, Ptr("(801) 555-1234"), ci.PrimaryPhone.FreeFormNumber)
@@ -153,8 +153,8 @@ func TestCompanyInfoJSONDecodesV75Fields(t *testing.T) {
 
 func TestCompanyInfoRequestsMarshalWritablePayloads(t *testing.T) {
 	update := CompanyInfo{
-		CompanyName: "Sandbox Company_US_1",
-		CompanyAddr: &PhysicalAddress{Line1: "2500 Lake Park Blvd"},
+		CompanyName: Ptr("Sandbox Company_US_1"),
+		CompanyAddr: &PhysicalAddress{Line1: Ptr("2500 Lake Park Blvd")},
 	}
 
 	body, err := json.Marshal(update)

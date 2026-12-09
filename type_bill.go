@@ -42,10 +42,10 @@ type Bill struct {
 	SalesTermRef            *ReferenceType   `json:"SalesTermRef,omitempty"`
 	LinkedTxn               []LinkedTxn      `json:"LinkedTxn,omitempty"`
 	TotalAmt                json.Number      `json:"TotalAmt,omitempty"`
-	TransactionLocationType string           `json:"TransactionLocationType,omitempty"` // France locale only.
+	TransactionLocationType *string          `json:"TransactionLocationType,omitempty"` // France locale only.
 	DueDate                 *Date            `json:"DueDate,omitempty"`
-	DocNumber               string           `json:"DocNumber,omitempty"`
-	PrivateNote             string           `json:"PrivateNote,omitempty"`
+	DocNumber               *string          `json:"DocNumber,omitempty"`
+	PrivateNote             *string          `json:"PrivateNote,omitempty"`
 	TxnTaxDetail            *TxnTaxDetail    `json:"TxnTaxDetail,omitempty"`
 	ExchangeRate            json.Number      `json:"ExchangeRate,omitempty"`
 	DepartmentRef           *ReferenceType   `json:"DepartmentRef,omitempty"`
@@ -71,7 +71,7 @@ type BillLine struct {
 	IDValue
 
 	LineNum                       json.Number                    `json:"LineNum,omitempty"`
-	Description                   string                         `json:"Description,omitempty"`
+	Description                   *string                        `json:"Description,omitempty"`
 	Amount                        json.Number                    `json:"Amount,omitempty"`
 	DetailType                    LineDetailType                 `json:"DetailType,omitempty"`
 	LinkedTxn                     []LinkedTxn                    `json:"LinkedTxn,omitempty"`

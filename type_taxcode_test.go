@@ -29,8 +29,8 @@ func TestTaxCodeServiceGet(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "20000000000000085548", tc.ID())
 	assert.Equal(t, EntityTaxCode, tc.EntityName())
-	assert.Equal(t, "CA", tc.Name)
-	assert.Equal(t, "MANUAL", tc.TaxCodeConfigType)
+	assert.Equal(t, Ptr("CA"), tc.Name)
+	assert.Equal(t, Ptr("MANUAL"), tc.TaxCodeConfigType)
 
 	require.NotNil(t, tc.Active)
 	assert.True(t, *tc.Active)
@@ -45,7 +45,7 @@ func TestTaxCodeServiceGet(t *testing.T) {
 	require.NotNil(t, detail.TaxRateRef)
 	assert.Equal(t, "20000000000000085547", detail.TaxRateRef.Value)
 	assert.Equal(t, "California State Tax", detail.TaxRateRef.Name)
-	assert.Equal(t, "TaxOnAmount", detail.TaxTypeApplicable)
+	assert.Equal(t, Ptr("TaxOnAmount"), detail.TaxTypeApplicable)
 	assert.Equal(t, 0, detail.TaxOrder)
 }
 
@@ -66,9 +66,9 @@ func TestTaxCodeServiceListPage(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, tcs, 2)
 	assert.Equal(t, "1", tcs[0].ID())
-	assert.Equal(t, "CA", tcs[0].Name)
+	assert.Equal(t, Ptr("CA"), tcs[0].Name)
 	assert.Equal(t, "2", tcs[1].ID())
-	assert.Equal(t, "NY", tcs[1].Name)
+	assert.Equal(t, Ptr("NY"), tcs[1].Name)
 }
 
 func TestTaxCodeJSONDecodesV75Fields(t *testing.T) {
@@ -121,9 +121,9 @@ func TestTaxCodeJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, tc.MetaData)
 	require.NotNil(t, tc.MetaData.CreateTime)
 
-	assert.Equal(t, "CA", tc.Name)
-	assert.Equal(t, "California sales tax", tc.Description)
-	assert.Equal(t, "MANUAL", tc.TaxCodeConfigType)
+	assert.Equal(t, Ptr("CA"), tc.Name)
+	assert.Equal(t, Ptr("California sales tax"), tc.Description)
+	assert.Equal(t, Ptr("MANUAL"), tc.TaxCodeConfigType)
 
 	require.NotNil(t, tc.Active)
 	assert.True(t, *tc.Active)

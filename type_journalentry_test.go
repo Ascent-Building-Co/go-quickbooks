@@ -134,8 +134,8 @@ func TestJournalEntryJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, je.TxnDate)
 	assert.Equal(t, "2015-06-29", je.TxnDate.String())
 
-	assert.Equal(t, "JE-001", je.DocNumber)
-	assert.Equal(t, "Sprinkler repair adjustment", je.PrivateNote)
+	assert.Equal(t, Ptr("JE-001"), je.DocNumber)
+	assert.Equal(t, Ptr("Sprinkler repair adjustment"), je.PrivateNote)
 	require.NotNil(t, je.Adjustment)
 	assert.False(t, *je.Adjustment)
 	assert.Equal(t, "25.54", je.TotalAmt.String())
@@ -145,7 +145,7 @@ func TestJournalEntryJSONDecodesV75Fields(t *testing.T) {
 	// Debit line with Customer entity and ProjectRef
 	line0 := je.Line[0]
 	assert.Equal(t, JournalEntryLineDetailType, line0.DetailType)
-	assert.Equal(t, "Four sprinkler heads damaged", line0.Description)
+	assert.Equal(t, Ptr("Four sprinkler heads damaged"), line0.Description)
 	assert.Equal(t, "25.54", line0.Amount.String())
 	require.NotNil(t, line0.ProjectRef)
 	assert.Equal(t, "39298034", line0.ProjectRef.Value)
@@ -154,7 +154,7 @@ func TestJournalEntryJSONDecodesV75Fields(t *testing.T) {
 	assert.Equal(t, "65", line0.JournalEntryLineDetail.AccountRef.Value)
 	assert.Equal(t, "3", line0.JournalEntryLineDetail.ClassRef.Value)
 	require.NotNil(t, line0.JournalEntryLineDetail.Entity)
-	assert.Equal(t, "Customer", line0.JournalEntryLineDetail.Entity.Type)
+	assert.Equal(t, Ptr("Customer"), line0.JournalEntryLineDetail.Entity.Type)
 	assert.Equal(t, "1", line0.JournalEntryLineDetail.Entity.EntityRef.Value)
 
 	// Credit line with Vendor entity and DepartmentRef
@@ -165,13 +165,13 @@ func TestJournalEntryJSONDecodesV75Fields(t *testing.T) {
 	assert.Equal(t, "44", line1.JournalEntryLineDetail.AccountRef.Value)
 	assert.Equal(t, "2", line1.JournalEntryLineDetail.DepartmentRef.Value)
 	require.NotNil(t, line1.JournalEntryLineDetail.Entity)
-	assert.Equal(t, "Vendor", line1.JournalEntryLineDetail.Entity.Type)
+	assert.Equal(t, Ptr("Vendor"), line1.JournalEntryLineDetail.Entity.Type)
 	assert.Equal(t, "2", line1.JournalEntryLineDetail.Entity.EntityRef.Value)
 
 	// DescriptionOnly line
 	line2 := je.Line[2]
 	assert.Equal(t, DescriptionOnlyLineDetailType, line2.DetailType)
-	assert.Equal(t, "Memo line only", line2.Description)
+	assert.Equal(t, Ptr("Memo line only"), line2.Description)
 	require.NotNil(t, line2.DescriptionLineDetail)
 	assert.Equal(t, "NON", line2.DescriptionLineDetail.TaxCodeRef.Value)
 
@@ -230,7 +230,7 @@ func TestJournalEntryServiceUpdateSparseInjectsSparseFlag(t *testing.T) {
 	je := JournalEntry{
 		IDValue:        IDValue{Id: "227"},
 		SyncTokenValue: SyncTokenValue{SyncTokenValue: "0"},
-		PrivateNote:    "Revised private note via sparse update",
+		PrivateNote:    Ptr("Revised private note via sparse update"),
 		TxnDate:        &Date{Time: time.Date(2015, 11, 30, 0, 0, 0, 0, time.UTC)},
 	}
 

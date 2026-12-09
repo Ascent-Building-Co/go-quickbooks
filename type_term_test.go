@@ -32,7 +32,7 @@ func TestTermServiceGet(t *testing.T) {
 	assert.Equal(t, EntityTerm, term.EntityName())
 	assert.Equal(t, "Active", term.CDCStatus())
 	assert.Equal(t, "QBO", term.CDCDomain())
-	assert.Equal(t, "Net 30", term.Name)
+	assert.Equal(t, Ptr("Net 30"), term.Name)
 	assert.Equal(t, TermTypeStandard, term.Type)
 	assert.Equal(t, 30, term.DueDays)
 	require.NotNil(t, term.Active)
@@ -56,10 +56,10 @@ func TestTermServiceListPage(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, terms, 2)
 	assert.Equal(t, "3", terms[0].ID())
-	assert.Equal(t, "Net 30", terms[0].Name)
+	assert.Equal(t, Ptr("Net 30"), terms[0].Name)
 	assert.Equal(t, 30, terms[0].DueDays)
 	assert.Equal(t, "4", terms[1].ID())
-	assert.Equal(t, "Net 15", terms[1].Name)
+	assert.Equal(t, Ptr("Net 15"), terms[1].Name)
 }
 
 func TestTermJSONDecodesV75Fields(t *testing.T) {
@@ -96,7 +96,7 @@ func TestTermJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, term.MetaData)
 	require.NotNil(t, term.MetaData.CreateTime)
 
-	assert.Equal(t, "2% 10 Net 30", term.Name)
+	assert.Equal(t, Ptr("2% 10 Net 30"), term.Name)
 	assert.Equal(t, TermTypeStandard, term.Type)
 	assert.Equal(t, 30, term.DueDays)
 	assert.Equal(t, 10, term.DiscountDays)
@@ -125,7 +125,7 @@ func TestTermDateDrivenJSONDecodes(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(fixture), &envelope))
 
 	term := envelope.Term
-	assert.Equal(t, "Net 15th", term.Name)
+	assert.Equal(t, Ptr("Net 15th"), term.Name)
 	assert.Equal(t, TermTypeDateDriven, term.Type)
 	assert.Equal(t, 15, term.DayOfMonthDue)
 	assert.Equal(t, 20, term.DueNextMonthDays)
@@ -135,7 +135,7 @@ func TestTermDateDrivenJSONDecodes(t *testing.T) {
 
 func TestTermRequestsMarshalWritablePayloads(t *testing.T) {
 	create := Term{
-		Name:    "Net 30",
+		Name:    Ptr("Net 30"),
 		DueDays: 30,
 	}
 

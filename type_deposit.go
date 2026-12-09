@@ -16,9 +16,9 @@ type DepositLineDetail struct {
 	PaymentMethodRef *ReferenceType `json:"PaymentMethodRef,omitempty"`
 	TaxCodeRef       *ReferenceType `json:"TaxCodeRef,omitempty"`
 	Entity           *ReferenceType `json:"Entity,omitempty"`
-	CheckNum         string         `json:"CheckNum,omitempty"`
-	TaxApplicableOn  string         `json:"TaxApplicableOn,omitempty"`
-	TxnType          string         `json:"TxnType,omitempty"`
+	CheckNum         *string        `json:"CheckNum,omitempty"`
+	TaxApplicableOn  *string        `json:"TaxApplicableOn,omitempty"`
+	TxnType          *string        `json:"TxnType,omitempty"`
 }
 
 // CashBackInfo describes the cash-back portion of a Deposit transaction.
@@ -26,7 +26,7 @@ type DepositLineDetail struct {
 type CashBackInfo struct {
 	AccountRef *ReferenceType `json:"AccountRef,omitempty"`
 	Amount     json.Number    `json:"Amount,omitempty"`
-	Memo       string         `json:"Memo,omitempty"`
+	Memo       *string        `json:"Memo,omitempty"`
 }
 
 type DepositService struct {
@@ -59,12 +59,12 @@ type Deposit struct {
 
 	// Optional
 	TxnDate                 *Date          `json:"TxnDate,omitempty"`
-	PrivateNote             string         `json:"PrivateNote,omitempty"`
+	PrivateNote             *string        `json:"PrivateNote,omitempty"`
 	ExchangeRate            json.Number    `json:"ExchangeRate,omitempty"`
 	DepartmentRef           *ReferenceType `json:"DepartmentRef,omitempty"`
-	TxnSource               string         `json:"TxnSource,omitempty"`
+	TxnSource               *string        `json:"TxnSource,omitempty"`
 	CashBack                *CashBackInfo  `json:"CashBack,omitempty"`
-	TransactionLocationType string         `json:"TransactionLocationType,omitempty"` // France locale only.
+	TransactionLocationType *string        `json:"TransactionLocationType,omitempty"` // France locale only.
 	TxnTaxDetail            *TxnTaxDetail  `json:"TxnTaxDetail,omitempty"`
 
 	// Read-only: set by the server.
@@ -87,7 +87,7 @@ type DepositLine struct {
 	IDValue
 
 	LineNum           json.Number        `json:"LineNum,omitempty"`
-	Description       string             `json:"Description,omitempty"`
+	Description       *string            `json:"Description,omitempty"`
 	Amount            json.Number        `json:"Amount,omitempty"`
 	DetailType        LineDetailType     `json:"DetailType,omitempty"`
 	ProjectRef        *ReferenceType     `json:"ProjectRef,omitempty"`

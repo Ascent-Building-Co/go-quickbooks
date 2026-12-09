@@ -32,8 +32,8 @@ func TestClassServiceGet(t *testing.T) {
 	assert.Equal(t, EntityClass, cl.EntityName())
 	assert.Equal(t, "Active", cl.CDCStatus())
 	assert.Equal(t, "QBO", cl.CDCDomain())
-	assert.Equal(t, "France", cl.Name)
-	assert.Equal(t, "France", cl.FullyQualifiedName)
+	assert.Equal(t, Ptr("France"), cl.Name)
+	assert.Equal(t, Ptr("France"), cl.FullyQualifiedName)
 }
 
 func TestClassServiceQueryUsesQueryOptions(t *testing.T) {
@@ -89,8 +89,8 @@ func TestClassJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, cl.MetaData)
 	require.NotNil(t, cl.MetaData.CreateTime)
 
-	assert.Equal(t, "Paris", cl.Name)
-	assert.Equal(t, "France:Paris", cl.FullyQualifiedName)
+	assert.Equal(t, Ptr("Paris"), cl.Name)
+	assert.Equal(t, Ptr("France:Paris"), cl.FullyQualifiedName)
 
 	require.NotNil(t, cl.SubClass)
 	assert.True(t, *cl.SubClass)
@@ -105,7 +105,7 @@ func TestClassJSONDecodesV75Fields(t *testing.T) {
 
 func TestClassRequestsMarshalWritablePayloads(t *testing.T) {
 	create := Class{
-		Name: "France",
+		Name: Ptr("France"),
 	}
 
 	body, err := json.Marshal(create)

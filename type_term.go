@@ -38,7 +38,7 @@ type Term struct {
 	MetaDataValue
 
 	// Required
-	Name string `json:"Name,omitempty"`
+	Name *string `json:"Name,omitempty"`
 
 	// Conditionally required
 	DueDays       int `json:"DueDays,omitempty"`

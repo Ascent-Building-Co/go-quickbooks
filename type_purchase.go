@@ -51,12 +51,12 @@ type Purchase struct {
 	TxnDate                 *Date                    `json:"TxnDate,omitempty"`
 	PrintStatus             PrintStatusEnum          `json:"PrintStatus,omitempty"`
 	RemitToAddr             *PhysicalAddress         `json:"RemitToAddr,omitempty"`
-	TxnSource               string                   `json:"TxnSource,omitempty"`
+	TxnSource               *string                  `json:"TxnSource,omitempty"`
 	LinkedTxn               []LinkedTxn              `json:"LinkedTxn,omitempty"`
 	GlobalTaxCalculation    GlobalTaxCalculationEnum `json:"GlobalTaxCalculation,omitempty"`
-	TransactionLocationType string                   `json:"TransactionLocationType,omitempty"`
-	DocNumber               string                   `json:"DocNumber,omitempty"`
-	PrivateNote             string                   `json:"PrivateNote,omitempty"`
+	TransactionLocationType *string                  `json:"TransactionLocationType,omitempty"`
+	DocNumber               *string                  `json:"DocNumber,omitempty"`
+	PrivateNote             *string                  `json:"PrivateNote,omitempty"`
 	Credit                  *bool                    `json:"Credit,omitempty"`
 	TxnTaxDetail            *TxnTaxDetail            `json:"TxnTaxDetail,omitempty"`
 	PaymentMethodRef        *ReferenceType           `json:"PaymentMethodRef,omitempty"`
@@ -84,7 +84,7 @@ type PurchaseLine struct {
 	IDValue
 
 	LineNum                       json.Number                    `json:"LineNum,omitempty"`
-	Description                   string                         `json:"Description,omitempty"`
+	Description                   *string                        `json:"Description,omitempty"`
 	Amount                        json.Number                    `json:"Amount,omitempty"`
 	DetailType                    LineDetailType                 `json:"DetailType,omitempty"`
 	LinkedTxn                     []LinkedTxn                    `json:"LinkedTxn,omitempty"`

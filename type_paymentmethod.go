@@ -33,11 +33,11 @@ type PaymentMethod struct {
 	MetaDataValue
 
 	// Required
-	Name string `json:"Name,omitempty"`
+	Name *string `json:"Name,omitempty"`
 
 	// Optional
-	Active *bool  `json:"Active,omitempty"`
-	Type   string `json:"Type,omitempty"`
+	Active *bool   `json:"Active,omitempty"`
+	Type   *string `json:"Type,omitempty"`
 }
 
 func (PaymentMethod) EntityName() EntityName {

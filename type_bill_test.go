@@ -158,8 +158,8 @@ func TestBillJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, b.DueDate)
 	assert.Equal(t, "2014-12-06", b.DueDate.String())
 
-	assert.Equal(t, "BILL-25", b.DocNumber)
-	assert.Equal(t, "internal note", b.PrivateNote)
+	assert.Equal(t, Ptr("BILL-25"), b.DocNumber)
+	assert.Equal(t, Ptr("internal note"), b.PrivateNote)
 
 	require.NotNil(t, b.SalesTermRef)
 	assert.Equal(t, "3", b.SalesTermRef.Value)
@@ -179,7 +179,7 @@ func TestBillJSONDecodesV75Fields(t *testing.T) {
 	// Account-based line
 	line0 := b.Line[0]
 	assert.Equal(t, AccountBasedExpenseLineDetailType, line0.DetailType)
-	assert.Equal(t, "Lumber", line0.Description)
+	assert.Equal(t, Ptr("Lumber"), line0.Description)
 	assert.Equal(t, "103.55", line0.Amount.String())
 	require.NotNil(t, line0.ProjectRef)
 	assert.Equal(t, "39298034", line0.ProjectRef.Value)

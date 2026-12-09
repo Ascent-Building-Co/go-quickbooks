@@ -29,7 +29,7 @@ func TestCustomerTypeServiceGet(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "1", ct.ID())
 	assert.Equal(t, EntityCustomerType, ct.EntityName())
-	assert.Equal(t, "Commercial", ct.Name)
+	assert.Equal(t, Ptr("Commercial"), ct.Name)
 	require.NotNil(t, ct.Active)
 	assert.True(t, *ct.Active)
 }
@@ -51,9 +51,9 @@ func TestCustomerTypeServiceListPage(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, cts, 2)
 	assert.Equal(t, "1", cts[0].ID())
-	assert.Equal(t, "Commercial", cts[0].Name)
+	assert.Equal(t, Ptr("Commercial"), cts[0].Name)
 	assert.Equal(t, "2", cts[1].ID())
-	assert.Equal(t, "Retail", cts[1].Name)
+	assert.Equal(t, Ptr("Retail"), cts[1].Name)
 }
 
 func TestCustomerTypeJSONDecodesV75Fields(t *testing.T) {
@@ -80,7 +80,7 @@ func TestCustomerTypeJSONDecodesV75Fields(t *testing.T) {
 	assert.Equal(t, "0", ct.SyncToken())
 	require.NotNil(t, ct.MetaData)
 	require.NotNil(t, ct.MetaData.CreateTime)
-	assert.Equal(t, "Commercial", ct.Name)
+	assert.Equal(t, Ptr("Commercial"), ct.Name)
 	require.NotNil(t, ct.Active)
 	assert.True(t, *ct.Active)
 }

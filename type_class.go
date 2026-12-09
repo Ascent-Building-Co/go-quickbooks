@@ -31,7 +31,7 @@ type Class struct {
 	MetaDataValue
 
 	// Required
-	Name string `json:"Name,omitempty"`
+	Name *string `json:"Name,omitempty"`
 
 	// Conditionally required
 	ParentRef *ReferenceType `json:"ParentRef,omitempty"`
@@ -41,7 +41,7 @@ type Class struct {
 	Active   *bool `json:"Active,omitempty"`
 
 	// Read-only: set by the server.
-	FullyQualifiedName string `json:"FullyQualifiedName,omitempty"`
+	FullyQualifiedName *string `json:"FullyQualifiedName,omitempty"`
 }
 
 func (Class) EntityName() EntityName {

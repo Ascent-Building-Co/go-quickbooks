@@ -33,7 +33,7 @@ func TestAccountServiceGet(t *testing.T) {
 	assert.Equal(t, EntityAccount, account.EntityName())
 	assert.Equal(t, "Deleted", account.CDCStatus())
 	assert.Equal(t, "QBO", account.CDCDomain())
-	assert.Equal(t, "Checking", account.Name)
+	assert.Equal(t, Ptr("Checking"), account.Name)
 	assert.Equal(t, AccountTypeBank, account.AccountType)
 }
 
@@ -63,7 +63,7 @@ func TestAccountServiceCreate(t *testing.T) {
 
 		var payload Account
 		require.NoError(t, json.NewDecoder(r.Body).Decode(&payload))
-		assert.Equal(t, "New Savings", payload.Name)
+		assert.Equal(t, Ptr("New Savings"), payload.Name)
 		assert.Equal(t, AccountTypeBank, payload.AccountType)
 
 		w.Header().Set("Content-Type", "application/json")
@@ -77,11 +77,11 @@ func TestAccountServiceCreate(t *testing.T) {
 
 	account, err := client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).Accounts().Create(
 		context.Background(),
-		Account{Name: "New Savings", AccountType: AccountTypeBank},
+		Account{Name: Ptr("New Savings"), AccountType: AccountTypeBank},
 	)
 	require.NoError(t, err)
 	assert.Equal(t, "42", account.ID())
-	assert.Equal(t, "New Savings", account.Name)
+	assert.Equal(t, Ptr("New Savings"), account.Name)
 	assert.Equal(t, AccountClassificationAsset, account.Classification)
 }
 
@@ -94,7 +94,7 @@ func TestAccountServiceUpdate(t *testing.T) {
 		require.NoError(t, json.NewDecoder(r.Body).Decode(&payload))
 		assert.Equal(t, "42", payload.ID())
 		assert.Equal(t, "1", payload.SyncToken())
-		assert.Equal(t, "Updated Checking", payload.Name)
+		assert.Equal(t, Ptr("Updated Checking"), payload.Name)
 
 		w.Header().Set("Content-Type", "application/json")
 		_, err := io.WriteString(w, `{"Account":{"Id":"42","SyncToken":"2","Name":"Updated Checking","AccountType":"Bank","Classification":"Asset","CurrentBalance":"2500.00","Active":true}}`)
@@ -110,14 +110,14 @@ func TestAccountServiceUpdate(t *testing.T) {
 		Account{
 			IDValue:        IDValue{Id: "42"},
 			SyncTokenValue: SyncTokenValue{SyncTokenValue: "1"},
-			Name:           "Updated Checking",
+			Name:           Ptr("Updated Checking"),
 			AccountType:    AccountTypeBank,
 		},
 	)
 	require.NoError(t, err)
 	assert.Equal(t, "42", account.ID())
 	assert.Equal(t, "2", account.SyncToken())
-	assert.Equal(t, "Updated Checking", account.Name)
+	assert.Equal(t, Ptr("Updated Checking"), account.Name)
 }
 
 func TestAccountServiceChangeDataCapture(t *testing.T) {
@@ -141,7 +141,7 @@ func TestAccountServiceChangeDataCapture(t *testing.T) {
 	require.Len(t, accounts, 1)
 	assert.Equal(t, "1", accounts[0].ID())
 	assert.Equal(t, "Deleted", accounts[0].CDCStatus())
-	assert.Equal(t, "Old Savings", accounts[0].Name)
+	assert.Equal(t, Ptr("Old Savings"), accounts[0].Name)
 }
 
 func TestAccountJSONDecodes(t *testing.T) {
@@ -177,12 +177,12 @@ func TestAccountJSONDecodes(t *testing.T) {
 	assert.Equal(t, "35", a.ID())
 	assert.Equal(t, "2", a.SyncToken())
 	assert.Equal(t, "Deleted", a.CDCStatus())
-	assert.Equal(t, "Accounts Payable (A/P)", a.Name)
-	assert.Equal(t, "2000", a.AcctNum)
+	assert.Equal(t, Ptr("Accounts Payable (A/P)"), a.Name)
+	assert.Equal(t, Ptr("2000"), a.AcctNum)
 	assert.Equal(t, AccountTypeAccountsPayable, a.AccountType)
 	assert.Equal(t, AccountSubTypeAccountsPayable, a.AccountSubType)
 	assert.Equal(t, AccountClassificationLiability, a.Classification)
-	assert.Equal(t, "Accounts Payable (A/P)", a.FullyQualifiedName)
+	assert.Equal(t, Ptr("Accounts Payable (A/P)"), a.FullyQualifiedName)
 	require.NotNil(t, a.SubAccount)
 	assert.False(t, *a.SubAccount)
 	require.NotNil(t, a.Active)
@@ -193,7 +193,7 @@ func TestAccountJSONDecodes(t *testing.T) {
 	assert.Equal(t, "USD", a.CurrencyRef.Value)
 	require.NotNil(t, a.TaxCodeRef)
 	assert.Equal(t, "NON", a.TaxCodeRef.Value)
-	assert.Equal(t, "Default accounts payable", a.Description)
+	assert.Equal(t, Ptr("Default accounts payable"), a.Description)
 	require.NotNil(t, a.MetaData)
 	assert.False(t, a.MetaData.CreateTime.IsZero())
 }

@@ -31,7 +31,7 @@ type Department struct {
 	MetaDataValue
 
 	// Required
-	Name string `json:"Name,omitempty"`
+	Name *string `json:"Name,omitempty"`
 
 	// Conditionally required
 	ParentRef *ReferenceType `json:"ParentRef,omitempty"`
@@ -40,8 +40,8 @@ type Department struct {
 	Active *bool `json:"Active,omitempty"`
 
 	// Read-only: set by the server.
-	FullyQualifiedName string `json:"FullyQualifiedName,omitempty"`
-	SubDepartment      *bool  `json:"SubDepartment,omitempty"`
+	FullyQualifiedName *string `json:"FullyQualifiedName,omitempty"`
+	SubDepartment      *bool   `json:"SubDepartment,omitempty"`
 }
 
 func (Department) EntityName() EntityName {

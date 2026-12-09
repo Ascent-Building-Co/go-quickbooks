@@ -32,7 +32,7 @@ const (
 type AttachableRef struct {
 	EntityRef     *ReferenceType `json:"EntityRef,omitempty"`
 	IncludeOnSend *bool          `json:"IncludeOnSend,omitempty"`
-	LineInfo      string         `json:"LineInfo,omitempty"`
+	LineInfo      *string        `json:"LineInfo,omitempty"`
 	NoRefOnly     *bool          `json:"NoRefOnly,omitempty"`
 	Inactive      *bool          `json:"Inactive,omitempty"`
 }
@@ -70,23 +70,23 @@ type Attachable struct {
 	MetaDataValue
 
 	// Conditionally required — one of Note or FileName must be present.
-	Note     string `json:"Note,omitempty"`
-	FileName string `json:"FileName,omitempty"`
+	Note     *string `json:"Note,omitempty"`
+	FileName *string `json:"FileName,omitempty"`
 
 	// Optional
 	AttachableRef []AttachableRef        `json:"AttachableRef,omitempty"`
 	Category      AttachableCategoryEnum `json:"Category,omitempty"`
 	ContentType   AttachmentContentType  `json:"ContentType,omitempty"`
-	Tag           string                 `json:"Tag,omitempty"`
-	Lat           string                 `json:"Lat,omitempty"`
-	Long          string                 `json:"Long,omitempty"`
-	PlaceName     string                 `json:"PlaceName,omitempty"`
+	Tag           *string                `json:"Tag,omitempty"`
+	Lat           *string                `json:"Lat,omitempty"`
+	Long          *string                `json:"Long,omitempty"`
+	PlaceName     *string                `json:"PlaceName,omitempty"`
 
 	// Read-only: set by the server.
-	FileAccessUri            string      `json:"FileAccessUri,omitempty"`
-	ThumbnailFileAccessUri   string      `json:"ThumbnailFileAccessUri,omitempty"`
-	TempDownloadUri          string      `json:"TempDownloadUri,omitempty"`
-	ThumbnailTempDownloadUri string      `json:"ThumbnailTempDownloadUri,omitempty"`
+	FileAccessUri            *string     `json:"FileAccessUri,omitempty"`
+	ThumbnailFileAccessUri   *string     `json:"ThumbnailFileAccessUri,omitempty"`
+	TempDownloadUri          *string     `json:"TempDownloadUri,omitempty"`
+	ThumbnailTempDownloadUri *string     `json:"ThumbnailTempDownloadUri,omitempty"`
 	Size                     json.Number `json:"Size,omitempty"`
 }
 
@@ -289,26 +289,27 @@ func (s *AttachableService) Upload(ctx context.Context, files ...UploadFile) ([]
 
 	var total int64
 	for i, f := range files {
-		ct, ok := AttachmentTypeForFilename(f.Meta.FileName)
+		name := Val(f.Meta.FileName)
+		ct, ok := AttachmentTypeForFilename(name)
 		if !ok {
 			return nil, fmt.Errorf("upload: file %q has an unsupported type; approved extensions: %s",
-				f.Meta.FileName, strings.Join(ApprovedAttachmentExtensions(), ", "))
+				name, strings.Join(ApprovedAttachmentExtensions(), ", "))
 		}
 		f.Meta.ContentType = ct
 
 		n := i + 1
 
 		// Part: file bytes, bounded by the per-file size limit.
-		filePart, err := mw.CreateFormFile(fmt.Sprintf("file_content_%02d", n), f.Meta.FileName)
+		filePart, err := mw.CreateFormFile(fmt.Sprintf("file_content_%02d", n), name)
 		if err != nil {
-			return nil, fmt.Errorf("upload: create file part for %q: %w", f.Meta.FileName, err)
+			return nil, fmt.Errorf("upload: create file part for %q: %w", name, err)
 		}
 		written, err := io.CopyN(filePart, f.Content, MaxAttachmentFileSize+1)
 		if err != nil && err != io.EOF {
-			return nil, fmt.Errorf("upload: read content for %q: %w", f.Meta.FileName, err)
+			return nil, fmt.Errorf("upload: read content for %q: %w", name, err)
 		}
 		if written > MaxAttachmentFileSize {
-			return nil, fmt.Errorf("upload: file %q exceeds the %d-byte per-file limit", f.Meta.FileName, MaxAttachmentFileSize)
+			return nil, fmt.Errorf("upload: file %q exceeds the %d-byte per-file limit", name, MaxAttachmentFileSize)
 		}
 		total += written
 		if total > MaxAttachmentRequestSize {
@@ -318,17 +319,17 @@ func (s *AttachableService) Upload(ctx context.Context, files ...UploadFile) ([]
 		// Part: JSON metadata, paired with the file by the numeric suffix.
 		metaBytes, err := json.Marshal(f.Meta)
 		if err != nil {
-			return nil, fmt.Errorf("upload: marshal metadata for %q: %w", f.Meta.FileName, err)
+			return nil, fmt.Errorf("upload: marshal metadata for %q: %w", name, err)
 		}
 		metaHeader := make(textproto.MIMEHeader)
 		metaHeader.Set("Content-Disposition", fmt.Sprintf(`form-data; name="file_metadata_%02d"`, n))
 		metaHeader.Set("Content-Type", "application/json")
 		metaPart, err := mw.CreatePart(metaHeader)
 		if err != nil {
-			return nil, fmt.Errorf("upload: create metadata part for %q: %w", f.Meta.FileName, err)
+			return nil, fmt.Errorf("upload: create metadata part for %q: %w", name, err)
 		}
 		if _, err := metaPart.Write(metaBytes); err != nil {
-			return nil, fmt.Errorf("upload: write metadata for %q: %w", f.Meta.FileName, err)
+			return nil, fmt.Errorf("upload: write metadata for %q: %w", name, err)
 		}
 	}
 

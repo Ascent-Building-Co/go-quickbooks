@@ -39,16 +39,16 @@ type TaxRate struct {
 	MetaDataValue
 
 	// Optional
-	Name             string             `json:"Name,omitempty"`
+	Name             *string            `json:"Name,omitempty"`
 	RateValue        json.Number        `json:"RateValue,omitempty"`
 	AgencyRef        *ReferenceType     `json:"AgencyRef,omitempty"`
-	SpecialTaxType   string             `json:"SpecialTaxType,omitempty"`
+	SpecialTaxType   *string            `json:"SpecialTaxType,omitempty"`
 	EffectiveTaxRate []EffectiveTaxRate `json:"EffectiveTaxRate,omitempty"`
-	DisplayType      string             `json:"DisplayType,omitempty"`
+	DisplayType      *string            `json:"DisplayType,omitempty"`
 	TaxReturnLineRef *ReferenceType     `json:"TaxReturnLineRef,omitempty"`
 	Active           *bool              `json:"Active,omitempty"`
-	OriginalTaxRate  string             `json:"OriginalTaxRate,omitempty"`
-	Description      string             `json:"Description,omitempty"`
+	OriginalTaxRate  *string            `json:"OriginalTaxRate,omitempty"`
+	Description      *string            `json:"Description,omitempty"`
 }
 
 func (TaxRate) EntityName() EntityName {

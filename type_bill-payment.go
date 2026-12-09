@@ -64,13 +64,13 @@ type BillPayment struct {
 	CreditCardPayment *BillPaymentCreditCard `json:"CreditCardPayment,omitempty"`
 
 	// Optional
-	DocNumber               string         `json:"DocNumber,omitempty"`
-	PrivateNote             string         `json:"PrivateNote,omitempty"`
+	DocNumber               *string        `json:"DocNumber,omitempty"`
+	PrivateNote             *string        `json:"PrivateNote,omitempty"`
 	TxnDate                 *Date          `json:"TxnDate,omitempty"`
 	ExchangeRate            json.Number    `json:"ExchangeRate,omitempty"`
 	APAccountRef            *ReferenceType `json:"APAccountRef,omitempty"`
 	DepartmentRef           *ReferenceType `json:"DepartmentRef,omitempty"`
-	TransactionLocationType string         `json:"TransactionLocationType,omitempty"` // France locale only.
+	TransactionLocationType *string        `json:"TransactionLocationType,omitempty"` // France locale only.
 	ProcessBillPayment      *bool          `json:"ProcessBillPayment,omitempty"`
 }
 

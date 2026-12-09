@@ -32,8 +32,8 @@ func TestDepartmentServiceGet(t *testing.T) {
 	assert.Equal(t, EntityDepartment, dept.EntityName())
 	assert.Equal(t, "Active", dept.CDCStatus())
 	assert.Equal(t, "QBO", dept.CDCDomain())
-	assert.Equal(t, "Marketing Department", dept.Name)
-	assert.Equal(t, "Marketing Department", dept.FullyQualifiedName)
+	assert.Equal(t, Ptr("Marketing Department"), dept.Name)
+	assert.Equal(t, Ptr("Marketing Department"), dept.FullyQualifiedName)
 }
 
 func TestDepartmentServiceQueryUsesQueryOptions(t *testing.T) {
@@ -88,8 +88,8 @@ func TestDepartmentJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, dept.MetaData)
 	require.NotNil(t, dept.MetaData.CreateTime)
 
-	assert.Equal(t, "Marketing Department", dept.Name)
-	assert.Equal(t, "Marketing Department", dept.FullyQualifiedName)
+	assert.Equal(t, Ptr("Marketing Department"), dept.Name)
+	assert.Equal(t, Ptr("Marketing Department"), dept.FullyQualifiedName)
 	require.NotNil(t, dept.SubDepartment)
 	assert.False(t, *dept.SubDepartment)
 	require.NotNil(t, dept.Active)
@@ -118,7 +118,7 @@ func TestDepartmentJSONDecodesSubDepartment(t *testing.T) {
 
 	dept := envelope.Department
 	assert.Equal(t, "5", dept.ID())
-	assert.Equal(t, "Marketing Department:East", dept.FullyQualifiedName)
+	assert.Equal(t, Ptr("Marketing Department:East"), dept.FullyQualifiedName)
 	require.NotNil(t, dept.SubDepartment)
 	assert.True(t, *dept.SubDepartment)
 	require.NotNil(t, dept.ParentRef)
@@ -128,7 +128,7 @@ func TestDepartmentJSONDecodesSubDepartment(t *testing.T) {
 
 func TestDepartmentRequestsMarshalWritablePayloads(t *testing.T) {
 	create := Department{
-		Name: "Marketing Department",
+		Name: Ptr("Marketing Department"),
 	}
 
 	body, err := json.Marshal(create)

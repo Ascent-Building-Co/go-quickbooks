@@ -28,28 +28,28 @@ type Account struct {
 	MetaDataValue
 
 	// Required
-	Name string `json:"Name,omitempty"`
+	Name *string `json:"Name,omitempty"`
 
 	// Conditionally required
-	AcctNum        string             `json:"AcctNum,omitempty"`
+	AcctNum        *string            `json:"AcctNum,omitempty"`
 	AccountType    AccountTypeEnum    `json:"AccountType,omitempty"`
 	AccountSubType AccountSubTypeEnum `json:"AccountSubType,omitempty"`
 	TaxCodeRef     *ReferenceType     `json:"TaxCodeRef,omitempty"`
 
 	// Optional
 	ParentRef   *ReferenceType `json:"ParentRef,omitempty"`
-	Description string         `json:"Description,omitempty"`
+	Description *string        `json:"Description,omitempty"`
 	Active      *bool          `json:"Active,omitempty"`
 	CurrencyRef *ReferenceType `json:"CurrencyRef,omitempty"`
 
 	// Read-only: set by the server.
 	SubAccount                    *bool                     `json:"SubAccount,omitempty"`
 	Classification                AccountClassificationEnum `json:"Classification,omitempty"`
-	FullyQualifiedName            string                    `json:"FullyQualifiedName,omitempty"`
-	TxnLocationType               string                    `json:"TxnLocationType,omitempty"` // France locale only.
+	FullyQualifiedName            *string                   `json:"FullyQualifiedName,omitempty"`
+	TxnLocationType               *string                   `json:"TxnLocationType,omitempty"` // France locale only.
 	CurrentBalance                json.Number               `json:"CurrentBalance,omitempty"`
 	CurrentBalanceWithSubAccounts json.Number               `json:"CurrentBalanceWithSubAccounts,omitempty"`
-	AccountAlias                  string                    `json:"AccountAlias,omitempty"` // France locale only.
+	AccountAlias                  *string                   `json:"AccountAlias,omitempty"` // France locale only.
 }
 
 func (Account) EntityName() EntityName {

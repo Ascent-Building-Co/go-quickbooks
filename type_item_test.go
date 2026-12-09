@@ -32,7 +32,7 @@ func TestItemServiceGet(t *testing.T) {
 	assert.Equal(t, EntityItem, item.EntityName())
 	assert.Equal(t, "Active", item.CDCStatus())
 	assert.Equal(t, "QBO", item.CDCDomain())
-	assert.Equal(t, "Office Supplies", item.Name)
+	assert.Equal(t, Ptr("Office Supplies"), item.Name)
 	assert.Equal(t, InventoryItemType, item.Type)
 }
 
@@ -100,8 +100,8 @@ func TestItemJSONDecodesInventoryItem(t *testing.T) {
 	require.NotNil(t, item.MetaData)
 	require.NotNil(t, item.MetaData.CreateTime)
 
-	assert.Equal(t, "Office Supplies", item.Name)
-	assert.Equal(t, "Office Supplies", item.FullyQualifiedName)
+	assert.Equal(t, Ptr("Office Supplies"), item.Name)
+	assert.Equal(t, Ptr("Office Supplies"), item.FullyQualifiedName)
 	assert.Equal(t, InventoryItemType, item.Type)
 	assert.Equal(t, 0, item.Level)
 
@@ -114,8 +114,8 @@ func TestItemJSONDecodesInventoryItem(t *testing.T) {
 
 	assert.Equal(t, "25", item.UnitPrice.String())
 	assert.Equal(t, "35", item.PurchaseCost.String())
-	assert.Equal(t, "This is the sales description.", item.Description)
-	assert.Equal(t, "This is the purchasing description.", item.PurchaseDesc)
+	assert.Equal(t, Ptr("This is the sales description."), item.Description)
+	assert.Equal(t, Ptr("This is the purchasing description."), item.PurchaseDesc)
 
 	require.NotNil(t, item.Taxable)
 	assert.True(t, *item.Taxable)
@@ -194,7 +194,7 @@ func TestItemJSONDecodesGroupItem(t *testing.T) {
 	item := envelope.Item
 	assert.Equal(t, "49", item.ID())
 	assert.Equal(t, GroupItemType, item.Type)
-	assert.Equal(t, "234", item.Sku)
+	assert.Equal(t, Ptr("234"), item.Sku)
 	require.NotNil(t, item.PrintGroupedItems)
 	assert.True(t, *item.PrintGroupedItems)
 
@@ -233,7 +233,7 @@ func TestItemJSONDecodesCategoryItem(t *testing.T) {
 	item := envelope.Item
 	assert.Equal(t, "30", item.ID())
 	assert.Equal(t, CategoryItemType, item.Type)
-	assert.Equal(t, "Trees:Cedar", item.FullyQualifiedName)
+	assert.Equal(t, Ptr("Trees:Cedar"), item.FullyQualifiedName)
 	assert.Equal(t, 1, item.Level)
 	require.NotNil(t, item.SubItem)
 	assert.True(t, *item.SubItem)
@@ -243,7 +243,7 @@ func TestItemJSONDecodesCategoryItem(t *testing.T) {
 
 func TestItemRequestsMarshalWritablePayloads(t *testing.T) {
 	create := Item{
-		Name:              "Garden Supplies",
+		Name:              Ptr("Garden Supplies"),
 		Type:              InventoryItemType,
 		TrackQtyOnHand:    boolPtr(true),
 		QtyOnHand:         json.Number("10"),

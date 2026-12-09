@@ -40,7 +40,7 @@ type ReimburseChargeLine struct {
 	LinkedTxn           []LinkedTxn          `json:"LinkedTxn,omitempty"`
 	LineNum             json.Number          `json:"LineNum,omitempty"`
 	Amount              json.Number          `json:"Amount,omitempty"`
-	Description         string               `json:"Description,omitempty"`
+	Description         *string              `json:"Description,omitempty"`
 }
 
 // ReimburseCharge represents a QuickBooks Online ReimburseCharge entity,
@@ -68,7 +68,7 @@ type ReimburseCharge struct {
 	CurrencyRef *ReferenceType `json:"CurrencyRef,omitempty"`
 
 	// Optional
-	PrivateNote  string      `json:"PrivateNote,omitempty"`
+	PrivateNote  *string     `json:"PrivateNote,omitempty"`
 	LinkedTxn    []LinkedTxn `json:"LinkedTxn,omitempty"`
 	ExchangeRate json.Number `json:"ExchangeRate,omitempty"`
 	TxnDate      *Date       `json:"TxnDate,omitempty"`

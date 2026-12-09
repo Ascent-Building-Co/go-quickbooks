@@ -32,9 +32,9 @@ func TestVendorServiceGet(t *testing.T) {
 	assert.Equal(t, EntityVendor, v.EntityName())
 	assert.Equal(t, "Active", v.CDCStatus())
 	assert.Equal(t, "QBO", v.CDCDomain())
-	assert.Equal(t, "Books by Bessie", v.DisplayName)
-	assert.Equal(t, "Bessie", v.GivenName)
-	assert.Equal(t, "Williams", v.FamilyName)
+	assert.Equal(t, Ptr("Books by Bessie"), v.DisplayName)
+	assert.Equal(t, Ptr("Bessie"), v.GivenName)
+	assert.Equal(t, Ptr("Williams"), v.FamilyName)
 	require.NotNil(t, v.Active)
 	assert.True(t, *v.Active)
 }
@@ -57,7 +57,7 @@ func TestVendorServiceUpdateSparseInjectsSparseFlag(t *testing.T) {
 	vendor := Vendor{}
 	vendor.Id = "30"
 	vendor.SyncTokenValue = SyncTokenValue{"1"}
-	vendor.DisplayName = "Books by Bessie"
+	vendor.DisplayName = Ptr("Books by Bessie")
 
 	_, err = client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).Vendors().UpdateSparse(context.Background(), vendor)
 	require.NoError(t, err)
@@ -80,9 +80,9 @@ func TestVendorServiceListPage(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, vendors, 2)
 	assert.Equal(t, "30", vendors[0].ID())
-	assert.Equal(t, "Books by Bessie", vendors[0].DisplayName)
+	assert.Equal(t, Ptr("Books by Bessie"), vendors[0].DisplayName)
 	assert.Equal(t, "31", vendors[1].ID())
-	assert.Equal(t, "Acme Supplies", vendors[1].DisplayName)
+	assert.Equal(t, Ptr("Acme Supplies"), vendors[1].DisplayName)
 }
 
 func TestVendorJSONDecodesV75Fields(t *testing.T) {
@@ -148,16 +148,16 @@ func TestVendorJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, v.MetaData)
 	require.NotNil(t, v.MetaData.CreateTime)
 
-	assert.Equal(t, "Ms.", v.Title)
-	assert.Equal(t, "Bessie", v.GivenName)
-	assert.Equal(t, "A", v.MiddleName)
-	assert.Equal(t, "Williams", v.FamilyName)
-	assert.Equal(t, "Jr", v.Suffix)
-	assert.Equal(t, "Books by Bessie", v.DisplayName)
-	assert.Equal(t, "Books by Bessie", v.CompanyName)
-	assert.Equal(t, "Books by Bessie and Joan", v.PrintOnCheckName)
-	assert.Equal(t, "13451234", v.AcctNum)
-	assert.Equal(t, "99-1234567", v.TaxIdentifier)
+	assert.Equal(t, Ptr("Ms."), v.Title)
+	assert.Equal(t, Ptr("Bessie"), v.GivenName)
+	assert.Equal(t, Ptr("A"), v.MiddleName)
+	assert.Equal(t, Ptr("Williams"), v.FamilyName)
+	assert.Equal(t, Ptr("Jr"), v.Suffix)
+	assert.Equal(t, Ptr("Books by Bessie"), v.DisplayName)
+	assert.Equal(t, Ptr("Books by Bessie"), v.CompanyName)
+	assert.Equal(t, Ptr("Books by Bessie and Joan"), v.PrintOnCheckName)
+	assert.Equal(t, Ptr("13451234"), v.AcctNum)
+	assert.Equal(t, Ptr("99-1234567"), v.TaxIdentifier)
 	assert.Equal(t, "50.00", v.CostRate.String())
 	assert.Equal(t, "75.00", v.BillRate.String())
 
@@ -173,11 +173,11 @@ func TestVendorJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, v.WebAddr)
 	assert.Equal(t, Ptr("http://www.booksbybessie.co"), v.WebAddr.URI)
 	require.NotNil(t, v.BillAddr)
-	assert.Equal(t, "15 Main St.", v.BillAddr.Line1)
-	assert.Equal(t, "Palo Alto", v.BillAddr.City)
+	assert.Equal(t, Ptr("15 Main St."), v.BillAddr.Line1)
+	assert.Equal(t, Ptr("Palo Alto"), v.BillAddr.City)
 
 	require.NotNil(t, v.OtherContactInfo)
-	assert.Equal(t, "TelephoneNumber", v.OtherContactInfo.Type)
+	assert.Equal(t, Ptr("TelephoneNumber"), v.OtherContactInfo.Type)
 	require.NotNil(t, v.OtherContactInfo.Telephone)
 	assert.Equal(t, Ptr("(650) 555-9999"), v.OtherContactInfo.Telephone.FreeFormNumber)
 
@@ -191,9 +191,9 @@ func TestVendorJSONDecodesV75Fields(t *testing.T) {
 
 func TestVendorRequestsMarshalWritablePayloads(t *testing.T) {
 	create := Vendor{
-		DisplayName: "Books by Bessie",
-		GivenName:   "Bessie",
-		FamilyName:  "Williams",
+		DisplayName: Ptr("Books by Bessie"),
+		GivenName:   Ptr("Bessie"),
+		FamilyName:  Ptr("Williams"),
 	}
 
 	body, err := json.Marshal(create)

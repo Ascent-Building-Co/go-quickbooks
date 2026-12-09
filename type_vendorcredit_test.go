@@ -124,8 +124,8 @@ func TestVendorCreditJSONDecodesAccountBasedLine(t *testing.T) {
 	require.NotNil(t, vc.TxnDate)
 	assert.Equal(t, "2014-12-23", vc.TxnDate.String())
 
-	assert.Equal(t, "VC-255", vc.DocNumber)
-	assert.Equal(t, "internal note", vc.PrivateNote)
+	assert.Equal(t, Ptr("VC-255"), vc.DocNumber)
+	assert.Equal(t, Ptr("internal note"), vc.PrivateNote)
 
 	require.NotNil(t, vc.DepartmentRef)
 	assert.Equal(t, "1", vc.DepartmentRef.Value)
@@ -140,7 +140,7 @@ func TestVendorCreditJSONDecodesAccountBasedLine(t *testing.T) {
 	require.Len(t, vc.Line, 1)
 	line0 := vc.Line[0]
 	assert.Equal(t, AccountBasedExpenseLineDetailType, line0.DetailType)
-	assert.Equal(t, "Bank Charges refund", line0.Description)
+	assert.Equal(t, Ptr("Bank Charges refund"), line0.Description)
 	assert.Equal(t, "90.0", line0.Amount.String())
 	require.NotNil(t, line0.ProjectRef)
 	assert.Equal(t, "39298045", line0.ProjectRef.Value)

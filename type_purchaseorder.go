@@ -49,11 +49,11 @@ type PurchaseOrder struct {
 	ClassRef                *ReferenceType   `json:"ClassRef,omitempty"`
 	SalesTermRef            *ReferenceType   `json:"SalesTermRef,omitempty"`
 	LinkedTxn               []LinkedTxn      `json:"LinkedTxn,omitempty"`
-	Memo                    string           `json:"Memo,omitempty"`
-	POStatus                string           `json:"POStatus,omitempty"`
+	Memo                    *string          `json:"Memo,omitempty"`
+	POStatus                *string          `json:"POStatus,omitempty"`
 	DueDate                 *Date            `json:"DueDate,omitempty"`
-	DocNumber               string           `json:"DocNumber,omitempty"`
-	PrivateNote             string           `json:"PrivateNote,omitempty"`
+	DocNumber               *string          `json:"DocNumber,omitempty"`
+	PrivateNote             *string          `json:"PrivateNote,omitempty"`
 	ShipMethodRef           *ReferenceType   `json:"ShipMethodRef,omitempty"`
 	TxnTaxDetail            *TxnTaxDetail    `json:"TxnTaxDetail,omitempty"`
 	ShipTo                  *ReferenceType   `json:"ShipTo,omitempty"`
@@ -61,7 +61,7 @@ type PurchaseOrder struct {
 	ShipAddr                *PhysicalAddress `json:"ShipAddr,omitempty"`
 	VendorAddr              *PhysicalAddress `json:"VendorAddr,omitempty"`
 	EmailStatus             EmailStatusEnum  `json:"EmailStatus,omitempty"`
-	TransactionLocationType string           `json:"TransactionLocationType,omitempty"` // France locale only.
+	TransactionLocationType *string          `json:"TransactionLocationType,omitempty"` // France locale only.
 
 	// Read-only: set by the server.
 	TotalAmt     json.Number    `json:"TotalAmt,omitempty"`
@@ -83,7 +83,7 @@ type PurchaseOrderLine struct {
 	IDValue
 
 	LineNum                       json.Number                    `json:"LineNum,omitempty"`
-	Description                   string                         `json:"Description,omitempty"`
+	Description                   *string                        `json:"Description,omitempty"`
 	Amount                        json.Number                    `json:"Amount,omitempty"`
 	DetailType                    LineDetailType                 `json:"DetailType,omitempty"`
 	LinkedTxn                     []LinkedTxn                    `json:"LinkedTxn,omitempty"`

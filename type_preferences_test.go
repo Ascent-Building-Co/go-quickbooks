@@ -168,10 +168,10 @@ func TestPreferencesJSONDecodesV75Fields(t *testing.T) {
 
 	require.NotNil(t, p.EmailMessagesPrefs)
 	require.NotNil(t, p.EmailMessagesPrefs.InvoiceMessage)
-	assert.Equal(t, "Invoice from Acme", p.EmailMessagesPrefs.InvoiceMessage.Subject)
-	assert.Equal(t, "Your invoice is attached.", p.EmailMessagesPrefs.InvoiceMessage.Message)
+	assert.Equal(t, Ptr("Invoice from Acme"), p.EmailMessagesPrefs.InvoiceMessage.Subject)
+	assert.Equal(t, Ptr("Your invoice is attached."), p.EmailMessagesPrefs.InvoiceMessage.Message)
 	require.NotNil(t, p.EmailMessagesPrefs.EstimateMessage)
-	assert.Equal(t, "Estimate from Acme", p.EmailMessagesPrefs.EstimateMessage.Subject)
+	assert.Equal(t, Ptr("Estimate from Acme"), p.EmailMessagesPrefs.EstimateMessage.Subject)
 
 	require.NotNil(t, p.ProductAndServicesPrefs)
 	require.NotNil(t, p.ProductAndServicesPrefs.ForSales)

@@ -32,16 +32,16 @@ type TaxAgency struct {
 	MetaDataValue
 
 	// Required
-	DisplayName string `json:"DisplayName,omitempty"`
+	DisplayName *string `json:"DisplayName,omitempty"`
 
 	// Optional
-	TaxTrackedOnSales     *bool  `json:"TaxTrackedOnSales,omitempty"`
-	TaxTrackedOnPurchases *bool  `json:"TaxTrackedOnPurchases,omitempty"`
-	LastFileDate          *Date  `json:"LastFileDate,omitempty"`
-	TaxRegistrationNumber string `json:"TaxRegistrationNumber,omitempty"`
+	TaxTrackedOnSales     *bool   `json:"TaxTrackedOnSales,omitempty"`
+	TaxTrackedOnPurchases *bool   `json:"TaxTrackedOnPurchases,omitempty"`
+	LastFileDate          *Date   `json:"LastFileDate,omitempty"`
+	TaxRegistrationNumber *string `json:"TaxRegistrationNumber,omitempty"`
 
 	// Read-only: set by the server.
-	TaxAgencyConfig string `json:"TaxAgencyConfig,omitempty"`
+	TaxAgencyConfig *string `json:"TaxAgencyConfig,omitempty"`
 }
 
 func (TaxAgency) EntityName() EntityName {

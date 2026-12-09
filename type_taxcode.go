@@ -23,8 +23,8 @@ type TaxRateDetail struct {
 	TaxRateRef *ReferenceType `json:"TaxRateRef,omitempty"`
 
 	// Optional
-	TaxTypeApplicable string `json:"TaxTypeApplicable,omitempty"`
-	TaxOrder          int    `json:"TaxOrder,omitempty"`
+	TaxTypeApplicable *string `json:"TaxTypeApplicable,omitempty"`
+	TaxOrder          int     `json:"TaxOrder,omitempty"`
 }
 
 // TaxRateList is a collection of TaxRateDetail entries associated with a
@@ -48,21 +48,21 @@ type TaxCode struct {
 	MetaDataValue
 
 	// Required
-	Name string `json:"Name,omitempty"`
+	Name *string `json:"Name,omitempty"`
 
 	// Conditionally required
 	SalesTaxRateList    *TaxRateList `json:"SalesTaxRateList,omitempty"`
 	PurchaseTaxRateList *TaxRateList `json:"PurchaseTaxRateList,omitempty"`
 
 	// Optional
-	TaxGroup    *bool  `json:"TaxGroup,omitempty"`
-	Taxable     *bool  `json:"Taxable,omitempty"`
-	Active      *bool  `json:"Active,omitempty"`
-	Description string `json:"Description,omitempty"`
-	Hidden      *bool  `json:"Hidden,omitempty"`
+	TaxGroup    *bool   `json:"TaxGroup,omitempty"`
+	Taxable     *bool   `json:"Taxable,omitempty"`
+	Active      *bool   `json:"Active,omitempty"`
+	Description *string `json:"Description,omitempty"`
+	Hidden      *bool   `json:"Hidden,omitempty"`
 
 	// Read-only: set by the server.
-	TaxCodeConfigType string `json:"TaxCodeConfigType,omitempty"`
+	TaxCodeConfigType *string `json:"TaxCodeConfigType,omitempty"`
 }
 
 func (TaxCode) EntityName() EntityName {

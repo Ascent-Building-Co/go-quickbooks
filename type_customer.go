@@ -57,7 +57,7 @@ type Customer struct {
 	BalanceWithJobs         json.Number            `json:"BalanceWithJobs,omitempty"`
 	OpenBalanceDate         *Date                  `json:"OpenBalanceDate,omitempty"`
 	CurrencyRef             *ReferenceType         `json:"CurrencyRef,omitempty"`
-	PreferredDeliveryMethod string                 `json:"PreferredDeliveryMethod,omitempty"`
+	PreferredDeliveryMethod *string                `json:"PreferredDeliveryMethod,omitempty"`
 	PaymentMethodRef        *ReferenceType         `json:"PaymentMethodRef,omitempty"`
 	SalesTermRef            *ReferenceType         `json:"SalesTermRef,omitempty"`
 	ARAccountRef            *ReferenceType         `json:"ARAccountRef,omitempty"` // France locale only.
@@ -66,7 +66,7 @@ type Customer struct {
 	ParentRef               *ReferenceType         `json:"ParentRef,omitempty"`
 	BillWithParent          *bool                  `json:"BillWithParent,omitempty"`
 	Job                     *bool                  `json:"Job,omitempty"`
-	Source                  string                 `json:"Source,omitempty"`
+	Source                  *string                `json:"Source,omitempty"`
 	ResaleNum               *string                `json:"ResaleNum,omitempty"`
 	PrimaryTaxIdentifier    *string                `json:"PrimaryTaxIdentifier,omitempty"`
 	SecondaryTaxIdentifier  *string                `json:"SecondaryTaxIdentifier,omitempty"`
@@ -76,9 +76,9 @@ type Customer struct {
 	TaxExemptionReasonId    TaxExemptionReasonEnum `json:"TaxExemptionReasonId,omitempty"`
 
 	// Read-only: set by the server.
-	FullyQualifiedName string `json:"FullyQualifiedName,omitempty"`
-	Level              int    `json:"Level,omitempty"`
-	IsProject          *bool  `json:"IsProject,omitempty"`
+	FullyQualifiedName *string `json:"FullyQualifiedName,omitempty"`
+	Level              int     `json:"Level,omitempty"`
+	IsProject          *bool   `json:"IsProject,omitempty"`
 }
 
 func (Customer) EntityName() EntityName {

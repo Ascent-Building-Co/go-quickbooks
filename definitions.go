@@ -221,6 +221,16 @@ type ReferenceType struct {
 // in a sparse update (QuickBooks ignores a null).
 func Ptr[T any](v T) *T { return &v }
 
+// Val returns what p points at, or the zero value for a nil p: "" for a
+// text field QuickBooks left out.
+func Val[T any](p *T) T {
+	if p == nil {
+		var zero T
+		return zero
+	}
+	return *p
+}
+
 // TelephoneNumber holds a free-form phone number string.
 type TelephoneNumber struct {
 	FreeFormNumber *string `json:"FreeFormNumber,omitempty"`
@@ -234,7 +244,7 @@ type WebsiteAddress struct {
 // ContactInfo holds a typed contact entry, used for additional contact
 // information on entities such as Vendor.
 type ContactInfo struct {
-	Type      string           `json:"Type,omitempty"`
+	Type      *string          `json:"Type,omitempty"`
 	Telephone *TelephoneNumber `json:"Telephone,omitempty"`
 }
 
@@ -248,8 +258,8 @@ type NameValue struct {
 // EmailMessageType holds the subject and message body for a transaction email
 // template, used within EmailMessagesPrefs on Preferences.
 type EmailMessageType struct {
-	Subject string `json:"Subject,omitempty"`
-	Message string `json:"Message,omitempty"`
+	Subject *string `json:"Subject,omitempty"`
+	Message *string `json:"Message,omitempty"`
 }
 
 type ReportBasisEnum string
@@ -296,44 +306,44 @@ type ModificationMetaData struct {
 
 type CustomField struct {
 	DefinitionID string              `json:"DefinitionId,omitempty"`
-	Name         string              `json:"Name,omitempty"`
+	Name         *string             `json:"Name,omitempty"`
 	Type         CustomFieldTypeEnum `json:"Type,omitempty"`
 	BooleanValue *bool               `json:"BooleanValue,omitempty"`
 	DateValue    *Date               `json:"DateValue,omitempty"`
 	NumberValue  json.Number         `json:"NumberValue,omitempty"`
-	StringValue  string              `json:"StringValue,omitempty"`
+	StringValue  *string             `json:"StringValue,omitempty"`
 }
 
 type MemoRef struct {
-	ID    string `json:"id,omitempty"`
-	Value string `json:"value,omitempty"`
+	ID    string  `json:"id,omitempty"`
+	Value *string `json:"value,omitempty"`
 }
 
 type EmailAddress struct {
 	ID      string  `json:"Id,omitempty"`
 	Address *string `json:"Address,omitempty"`
 	Default *bool   `json:"Default,omitempty"`
-	Tag     string  `json:"Tag,omitempty"`
+	Tag     *string `json:"Tag,omitempty"`
 }
 
 type PhysicalAddress struct {
-	ID                     string `json:"Id,omitempty"`
-	Line1                  string `json:"Line1,omitempty"`
-	Line2                  string `json:"Line2,omitempty"`
-	Line3                  string `json:"Line3,omitempty"`
-	Line4                  string `json:"Line4,omitempty"`
-	Line5                  string `json:"Line5,omitempty"`
-	City                   string `json:"City,omitempty"`
-	Country                string `json:"Country,omitempty"`
-	CountryCode            string `json:"CountryCode,omitempty"`
-	County                 string `json:"County,omitempty"`
-	CountrySubDivisionCode string `json:"CountrySubDivisionCode,omitempty"`
-	PostalCode             string `json:"PostalCode,omitempty"`
-	PostalCodeSuffix       string `json:"PostalCodeSuffix,omitempty"`
-	Lat                    string `json:"Lat,omitempty"`
-	Long                   string `json:"Long,omitempty"`
-	Tag                    string `json:"Tag,omitempty"`
-	Note                   string `json:"Note,omitempty"`
+	ID                     string  `json:"Id,omitempty"`
+	Line1                  *string `json:"Line1,omitempty"`
+	Line2                  *string `json:"Line2,omitempty"`
+	Line3                  *string `json:"Line3,omitempty"`
+	Line4                  *string `json:"Line4,omitempty"`
+	Line5                  *string `json:"Line5,omitempty"`
+	City                   *string `json:"City,omitempty"`
+	Country                *string `json:"Country,omitempty"`
+	CountryCode            *string `json:"CountryCode,omitempty"`
+	County                 *string `json:"County,omitempty"`
+	CountrySubDivisionCode *string `json:"CountrySubDivisionCode,omitempty"`
+	PostalCode             *string `json:"PostalCode,omitempty"`
+	PostalCodeSuffix       *string `json:"PostalCodeSuffix,omitempty"`
+	Lat                    *string `json:"Lat,omitempty"`
+	Long                   *string `json:"Long,omitempty"`
+	Tag                    *string `json:"Tag,omitempty"`
+	Note                   *string `json:"Note,omitempty"`
 }
 
 type LinkedTxn struct {
@@ -418,22 +428,22 @@ type AccountBasedExpenseLineDetail struct {
 // CreditChargeInfo holds the charge details submitted with a credit card
 // payment. All fields are optional.
 type CreditChargeInfo struct {
-	NameOnAcct     string      `json:"NameOnAcct,omitempty"`
+	NameOnAcct     *string     `json:"NameOnAcct,omitempty"`
 	CcExpiryMonth  int         `json:"CcExpiryMonth,omitempty"`
 	CcExpiryYear   int         `json:"CcExpiryYear,omitempty"`
-	BillAddrStreet string      `json:"BillAddrStreet,omitempty"`
-	PostalCode     string      `json:"PostalCode,omitempty"`
+	BillAddrStreet *string     `json:"BillAddrStreet,omitempty"`
+	PostalCode     *string     `json:"PostalCode,omitempty"`
 	Amount         json.Number `json:"Amount,omitempty"`
-	Type           string      `json:"Type,omitempty"`
+	Type           *string     `json:"Type,omitempty"`
 	ProcessPayment *bool       `json:"ProcessPayment,omitempty"`
 }
 
 // CreditChargeResponse holds the authorisation result returned by the payment
 // processor for a credit card payment. All fields are read-only and optional.
 type CreditChargeResponse struct {
-	Status               string    `json:"Status,omitempty"`
-	AuthCode             string    `json:"AuthCode,omitempty"`
-	CCTransId            string    `json:"CCTransId,omitempty"`
+	Status               *string   `json:"Status,omitempty"`
+	AuthCode             *string   `json:"AuthCode,omitempty"`
+	CCTransId            *string   `json:"CCTransId,omitempty"`
 	TxnAuthorizationTime *DateTime `json:"TxnAuthorizationTime,omitempty"`
 }
 

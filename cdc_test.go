@@ -62,11 +62,11 @@ func TestExtractCDCEntitiesDecodesInvoices(t *testing.T) {
 	assert.Equal(t, "1", invoices[0].ID())
 	assert.Equal(t, "Deleted", invoices[0].CDCStatus())
 	assert.Equal(t, "QBO", invoices[0].CDCDomain())
-	assert.Equal(t, "INV-1", invoices[0].DocNumber)
+	assert.Equal(t, Ptr("INV-1"), invoices[0].DocNumber)
 
 	assert.Equal(t, "2", invoices[1].ID())
 	assert.Equal(t, "Emailed", invoices[1].CDCStatus())
-	assert.Equal(t, "INV-2", invoices[1].DocNumber)
+	assert.Equal(t, Ptr("INV-2"), invoices[1].DocNumber)
 }
 
 func TestExtractCDCEntitiesReturnsNilForNilResponse(t *testing.T) {

@@ -34,16 +34,16 @@ type Employee struct {
 	PrimaryAddr *PhysicalAddress `json:"PrimaryAddr,omitempty"`
 
 	// Optional
-	DisplayName      string           `json:"DisplayName,omitempty"`
-	Title            string           `json:"Title,omitempty"`
-	GivenName        string           `json:"GivenName,omitempty"`
-	MiddleName       string           `json:"MiddleName,omitempty"`
-	FamilyName       string           `json:"FamilyName,omitempty"`
-	Suffix           string           `json:"Suffix,omitempty"`
-	PrintOnCheckName string           `json:"PrintOnCheckName,omitempty"`
-	EmployeeNumber   string           `json:"EmployeeNumber,omitempty"`
-	SSN              string           `json:"SSN,omitempty"`
-	Gender           string           `json:"Gender,omitempty"`
+	DisplayName      *string          `json:"DisplayName,omitempty"`
+	Title            *string          `json:"Title,omitempty"`
+	GivenName        *string          `json:"GivenName,omitempty"`
+	MiddleName       *string          `json:"MiddleName,omitempty"`
+	FamilyName       *string          `json:"FamilyName,omitempty"`
+	Suffix           *string          `json:"Suffix,omitempty"`
+	PrintOnCheckName *string          `json:"PrintOnCheckName,omitempty"`
+	EmployeeNumber   *string          `json:"EmployeeNumber,omitempty"`
+	SSN              *string          `json:"SSN,omitempty"`
+	Gender           *string          `json:"Gender,omitempty"`
 	BirthDate        *Date            `json:"BirthDate,omitempty"`
 	HiredDate        *Date            `json:"HiredDate,omitempty"`
 	ReleasedDate     *Date            `json:"ReleasedDate,omitempty"`
@@ -59,7 +59,7 @@ type Employee struct {
 	// Read-only: set by the server.
 	// V4IDPseudonym is an internal employee reference number used by QuickBooks
 	// for integration purposes. It is not intended for display or business logic.
-	V4IDPseudonym string `json:"V4IDPseudonym,omitempty"`
+	V4IDPseudonym *string `json:"V4IDPseudonym,omitempty"`
 }
 
 func (Employee) EntityName() EntityName {

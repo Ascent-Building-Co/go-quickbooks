@@ -119,7 +119,7 @@ func TestPaymentJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, pay.TxnDate)
 	assert.Equal(t, "2015-01-16", pay.TxnDate.String())
 
-	assert.Equal(t, "PAY-163", pay.PaymentRefNum)
+	assert.Equal(t, Ptr("PAY-163"), pay.PaymentRefNum)
 
 	require.NotNil(t, pay.DepositToAccountRef)
 	assert.Equal(t, "4", pay.DepositToAccountRef.Value)
@@ -148,9 +148,9 @@ func TestPaymentJSONDecodesV75Fields(t *testing.T) {
 
 	require.NotNil(t, pay.CreditCardPayment)
 	require.NotNil(t, pay.CreditCardPayment.CreditChargeResponse)
-	assert.Equal(t, "Completed", pay.CreditCardPayment.CreditChargeResponse.Status)
-	assert.Equal(t, "AUTH789", pay.CreditCardPayment.CreditChargeResponse.AuthCode)
-	assert.Equal(t, "TXN321", pay.CreditCardPayment.CreditChargeResponse.CCTransId)
+	assert.Equal(t, Ptr("Completed"), pay.CreditCardPayment.CreditChargeResponse.Status)
+	assert.Equal(t, Ptr("AUTH789"), pay.CreditCardPayment.CreditChargeResponse.AuthCode)
+	assert.Equal(t, Ptr("TXN321"), pay.CreditCardPayment.CreditChargeResponse.CCTransId)
 }
 
 func TestPaymentRequestsMarshalWritablePayloads(t *testing.T) {
@@ -196,7 +196,7 @@ func TestPaymentVoidUsesCorrectEndpoint(t *testing.T) {
 	)
 	require.NoError(t, err)
 	assert.Equal(t, "33", result.ID())
-	assert.Equal(t, "Voided", result.PrivateNote)
+	assert.Equal(t, Ptr("Voided"), result.PrivateNote)
 
 	assert.Contains(t, string(capturedBody), `"Id":"33"`)
 	assert.Contains(t, string(capturedBody), `"SyncToken":"1"`)

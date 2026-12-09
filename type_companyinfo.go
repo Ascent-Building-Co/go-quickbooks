@@ -38,20 +38,20 @@ type CompanyInfo struct {
 	MetaDataValue
 
 	// Required for update
-	CompanyName string           `json:"CompanyName,omitempty"`
+	CompanyName *string          `json:"CompanyName,omitempty"`
 	CompanyAddr *PhysicalAddress `json:"CompanyAddr,omitempty"`
 
 	// Optional
-	LegalName                 string           `json:"LegalName,omitempty"`
+	LegalName                 *string          `json:"LegalName,omitempty"`
 	LegalAddr                 *PhysicalAddress `json:"LegalAddr,omitempty"`
 	CustomerCommunicationAddr *PhysicalAddress `json:"CustomerCommunicationAddr,omitempty"`
-	SupportedLanguages        string           `json:"SupportedLanguages,omitempty"`
-	Country                   string           `json:"Country,omitempty"`
+	SupportedLanguages        *string          `json:"SupportedLanguages,omitempty"`
+	Country                   *string          `json:"Country,omitempty"`
 	FiscalYearStartMonth      MonthEnum        `json:"FiscalYearStartMonth,omitempty"`
 	Email                     *EmailAddress    `json:"Email,omitempty"`
 	WebAddr                   *WebsiteAddress  `json:"WebAddr,omitempty"`
 	PrimaryPhone              *TelephoneNumber `json:"PrimaryPhone,omitempty"`
-	EmployerId                string           `json:"EmployerId,omitempty"`
+	EmployerId                *string          `json:"EmployerId,omitempty"`
 	NameValue                 []NameValue      `json:"NameValue,omitempty"`
 
 	// Read-only: set by the server.

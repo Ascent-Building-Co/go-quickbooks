@@ -52,7 +52,7 @@ type Item struct {
 	MetaDataValue
 
 	// Required
-	Name string `json:"Name,omitempty"`
+	Name *string `json:"Name,omitempty"`
 
 	// Conditionally required — varies by Type.
 	// InvStartDate, QtyOnHand, and AssetAccountRef are required for Inventory items.
@@ -65,9 +65,9 @@ type Item struct {
 
 	// Optional
 	ItemCategoryType    ItemCategoryTypeEnum `json:"ItemCategoryType,omitempty"` // France locale only. Read-only after creation.
-	Sku                 string               `json:"Sku,omitempty"`
-	Description         string               `json:"Description,omitempty"`
-	PurchaseDesc        string               `json:"PurchaseDesc,omitempty"`
+	Sku                 *string              `json:"Sku,omitempty"`
+	Description         *string              `json:"Description,omitempty"`
+	PurchaseDesc        *string              `json:"PurchaseDesc,omitempty"`
 	UnitPrice           json.Number          `json:"UnitPrice,omitempty"`
 	PurchaseCost        json.Number          `json:"PurchaseCost,omitempty"`
 	Active              *bool                `json:"Active,omitempty"`
@@ -82,10 +82,10 @@ type Item struct {
 	ReorderPoint        json.Number          `json:"ReorderPoint,omitempty"`
 	SalesTaxIncluded    *bool                `json:"SalesTaxIncluded,omitempty"`
 	PurchaseTaxIncluded *bool                `json:"PurchaseTaxIncluded,omitempty"`
-	ServiceType         string               `json:"ServiceType,omitempty"` // India locale only.
-	Source              string               `json:"Source,omitempty"`
-	UQCDisplayText      string               `json:"UQCDisplayText,omitempty"`    // India locale only.
-	UQCId               string               `json:"UQCId,omitempty"`             // India locale only.
+	ServiceType         *string              `json:"ServiceType,omitempty"` // India locale only.
+	Source              *string              `json:"Source,omitempty"`
+	UQCDisplayText      *string              `json:"UQCDisplayText,omitempty"`    // India locale only.
+	UQCId               *string              `json:"UQCId,omitempty"`             // India locale only.
 	AbatementRate       json.Number          `json:"AbatementRate,omitempty"`     // India locale only.
 	ReverseChargeRate   json.Number          `json:"ReverseChargeRate,omitempty"` // India locale only.
 	// PrintGroupedItems controls whether the component items of a Group are
@@ -99,7 +99,7 @@ type Item struct {
 	CustomExtensions []CustomExtension `json:"CustomExtensions,omitempty"`
 
 	// Read-only: set by the server.
-	FullyQualifiedName   string         `json:"FullyQualifiedName,omitempty"`
+	FullyQualifiedName   *string        `json:"FullyQualifiedName,omitempty"`
 	Level                int            `json:"Level,omitempty"`
 	ExpenseAccountRef    *ReferenceType `json:"ExpenseAccountRef,omitempty"`
 	TaxClassificationRef *ReferenceType `json:"TaxClassificationRef,omitempty"`

@@ -21,7 +21,7 @@ func TestBatchRequestMarshalAndInvoiceExtraction(t *testing.T) {
 
 	service := client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).Invoices()
 	batch := NewBatchRequest(
-		service.BatchCreateItem("create-1", Invoice{DocNumber: "INV-1"}),
+		service.BatchCreateItem("create-1", Invoice{DocNumber: Ptr("INV-1")}),
 		service.BatchVoidItem("void-1", VoidRequest{IDValue: IDValue{Id: "3"}, SyncTokenValue: SyncTokenValue{SyncTokenValue: "2"}}),
 		service.BatchQueryItem("query-1", "SELECT * FROM Invoice", WithPageSize(10)),
 	)

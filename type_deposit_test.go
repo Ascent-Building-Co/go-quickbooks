@@ -132,7 +132,7 @@ func TestDepositJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, dep.TxnDate)
 	assert.Equal(t, "2014-12-22", dep.TxnDate.String())
 
-	assert.Equal(t, "internal note", dep.PrivateNote)
+	assert.Equal(t, Ptr("internal note"), dep.PrivateNote)
 
 	require.NotNil(t, dep.DepartmentRef)
 	assert.Equal(t, "1", dep.DepartmentRef.Value)
@@ -143,7 +143,7 @@ func TestDepositJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, dep.CashBack)
 	assert.Equal(t, "36", dep.CashBack.AccountRef.Value)
 	assert.Equal(t, "50.26", dep.CashBack.Amount.String())
-	assert.Equal(t, "Test", dep.CashBack.Memo)
+	assert.Equal(t, Ptr("Test"), dep.CashBack.Memo)
 
 	require.Len(t, dep.Line, 2)
 
@@ -158,7 +158,7 @@ func TestDepositJSONDecodesV75Fields(t *testing.T) {
 	// DepositLineDetail line
 	line1 := dep.Line[1]
 	assert.Equal(t, DepositLineDetailType, line1.DetailType)
-	assert.Equal(t, "Direct deposit", line1.Description)
+	assert.Equal(t, Ptr("Direct deposit"), line1.Description)
 	assert.Equal(t, "200.0", line1.Amount.String())
 	require.NotNil(t, line1.ProjectRef)
 	assert.Equal(t, "42991284", line1.ProjectRef.Value)
@@ -166,8 +166,8 @@ func TestDepositJSONDecodesV75Fields(t *testing.T) {
 	assert.Equal(t, "87", line1.DepositLineDetail.AccountRef.Value)
 	assert.Equal(t, "3", line1.DepositLineDetail.ClassRef.Value)
 	assert.Equal(t, "4", line1.DepositLineDetail.PaymentMethodRef.Value)
-	assert.Equal(t, "1042", line1.DepositLineDetail.CheckNum)
-	assert.Equal(t, "Deposit", line1.DepositLineDetail.TxnType)
+	assert.Equal(t, Ptr("1042"), line1.DepositLineDetail.CheckNum)
+	assert.Equal(t, Ptr("Deposit"), line1.DepositLineDetail.TxnType)
 
 	// TxnTaxDetail
 	require.NotNil(t, dep.TxnTaxDetail)

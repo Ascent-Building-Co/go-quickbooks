@@ -124,8 +124,8 @@ func TestPurchaseJSONDecodesAccountBasedExpenseLine(t *testing.T) {
 	require.NotNil(t, pur.TxnDate)
 	assert.Equal(t, "2015-07-27", pur.TxnDate.String())
 
-	assert.Equal(t, "PUR-252", pur.DocNumber)
-	assert.Equal(t, "internal note", pur.PrivateNote)
+	assert.Equal(t, Ptr("PUR-252"), pur.DocNumber)
+	assert.Equal(t, Ptr("internal note"), pur.PrivateNote)
 	assert.Equal(t, NotSetStatus, pur.PrintStatus)
 
 	require.NotNil(t, pur.DepartmentRef)
@@ -146,7 +146,7 @@ func TestPurchaseJSONDecodesAccountBasedExpenseLine(t *testing.T) {
 	require.Len(t, pur.Line, 1)
 	line0 := pur.Line[0]
 	assert.Equal(t, AccountBasedExpenseLineDetailType, line0.DetailType)
-	assert.Equal(t, "Meals and Entertainment", line0.Description)
+	assert.Equal(t, Ptr("Meals and Entertainment"), line0.Description)
 	assert.Equal(t, "10.0", line0.Amount.String())
 	require.NotNil(t, line0.ProjectRef)
 	assert.Equal(t, "39298034", line0.ProjectRef.Value)

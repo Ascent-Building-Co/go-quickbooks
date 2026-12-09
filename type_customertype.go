@@ -30,8 +30,8 @@ type CustomerType struct {
 	MetaDataValue
 
 	// Optional
-	Name   string `json:"Name,omitempty"`
-	Active *bool  `json:"Active,omitempty"`
+	Name   *string `json:"Name,omitempty"`
+	Active *bool   `json:"Active,omitempty"`
 }
 
 func (CustomerType) EntityName() EntityName {

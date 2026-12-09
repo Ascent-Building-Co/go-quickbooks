@@ -59,23 +59,23 @@ type Invoice struct {
 	CurrencyRef          *ReferenceType           `json:"CurrencyRef,omitempty"`
 	ShipFromAddr         *PhysicalAddress         `json:"ShipFromAddr,omitempty"`
 	GlobalTaxCalculation GlobalTaxCalculationEnum `json:"GlobalTaxCalculation,omitempty"`
-	DocNumber            string                   `json:"DocNumber,omitempty"`
+	DocNumber            *string                  `json:"DocNumber,omitempty"`
 	BillEmail            *EmailAddress            `json:"BillEmail,omitempty"`
 
 	// Optional
 	TxnDate                      *Date            `json:"TxnDate,omitempty"`
 	ShipDate                     *Date            `json:"ShipDate,omitempty"`
-	TrackingNum                  string           `json:"TrackingNum,omitempty"`
+	TrackingNum                  *string          `json:"TrackingNum,omitempty"`
 	ClassRef                     *ReferenceType   `json:"ClassRef,omitempty"`
 	PrintStatus                  PrintStatusEnum  `json:"PrintStatus,omitempty"`
 	SalesTermRef                 *ReferenceType   `json:"SalesTermRef,omitempty"`
-	TxnSource                    string           `json:"TxnSource,omitempty"`
+	TxnSource                    *string          `json:"TxnSource,omitempty"`
 	LinkedTxn                    []LinkedTxn      `json:"LinkedTxn,omitempty"`
 	DepositToAccountRef          *ReferenceType   `json:"DepositToAccountRef,omitempty"`
 	AllowOnlineACHPayment        *bool            `json:"AllowOnlineACHPayment,omitempty"`
-	TransactionLocationType      string           `json:"TransactionLocationType,omitempty"`
+	TransactionLocationType      *string          `json:"TransactionLocationType,omitempty"`
 	DueDate                      *Date            `json:"DueDate,omitempty"`
-	PrivateNote                  string           `json:"PrivateNote,omitempty"`
+	PrivateNote                  *string          `json:"PrivateNote,omitempty"`
 	BillEmailCC                  *EmailAddress    `json:"BillEmailCc,omitempty"`
 	CustomerMemo                 *MemoRef         `json:"CustomerMemo,omitempty"`
 	EmailStatus                  EmailStatusEnum  `json:"EmailStatus,omitempty"`
@@ -94,7 +94,7 @@ type Invoice struct {
 	HomeBalance        json.Number              `json:"HomeBalance,omitempty"`
 	DeliveryInfo       *TransactionDeliveryInfo `json:"DeliveryInfo,omitempty"`
 	TotalAmt           json.Number              `json:"TotalAmt,omitempty"`
-	InvoiceLink        string                   `json:"InvoiceLink,omitempty"`
+	InvoiceLink        *string                  `json:"InvoiceLink,omitempty"`
 	RecurDataRef       *ReferenceType           `json:"RecurDataRef,omitempty"`
 	TaxExemptionRef    *ReferenceType           `json:"TaxExemptionRef,omitempty"`
 	Balance            json.Number              `json:"Balance,omitempty"`
@@ -115,7 +115,7 @@ type InvoiceLine struct {
 	IDValue
 
 	LineNum               json.Number             `json:"LineNum,omitempty"`
-	Description           string                  `json:"Description,omitempty"`
+	Description           *string                 `json:"Description,omitempty"`
 	Amount                json.Number             `json:"Amount,omitempty"`
 	DetailType            LineDetailType          `json:"DetailType,omitempty"`
 	LinkedTxn             []LinkedTxn             `json:"LinkedTxn,omitempty"`

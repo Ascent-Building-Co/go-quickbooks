@@ -32,7 +32,7 @@ func TestEmployeeServiceGet(t *testing.T) {
 	assert.Equal(t, EntityEmployee, emp.EntityName())
 	assert.Equal(t, "Active", emp.CDCStatus())
 	assert.Equal(t, "QBO", emp.CDCDomain())
-	assert.Equal(t, "Bill Miller", emp.DisplayName)
+	assert.Equal(t, Ptr("Bill Miller"), emp.DisplayName)
 }
 
 func TestEmployeeServiceQueryUsesQueryOptions(t *testing.T) {
@@ -111,16 +111,16 @@ func TestEmployeeJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, emp.MetaData)
 	require.NotNil(t, emp.MetaData.CreateTime)
 
-	assert.Equal(t, "Bill Miller", emp.DisplayName)
-	assert.Equal(t, "Mr", emp.Title)
-	assert.Equal(t, "Bill", emp.GivenName)
-	assert.Equal(t, "A", emp.MiddleName)
-	assert.Equal(t, "Miller", emp.FamilyName)
-	assert.Equal(t, "Jr", emp.Suffix)
-	assert.Equal(t, "Bill Miller", emp.PrintOnCheckName)
-	assert.Equal(t, "EMP-001", emp.EmployeeNumber)
-	assert.Equal(t, "XXX-XX-XXXX", emp.SSN)
-	assert.Equal(t, "Male", emp.Gender)
+	assert.Equal(t, Ptr("Bill Miller"), emp.DisplayName)
+	assert.Equal(t, Ptr("Mr"), emp.Title)
+	assert.Equal(t, Ptr("Bill"), emp.GivenName)
+	assert.Equal(t, Ptr("A"), emp.MiddleName)
+	assert.Equal(t, Ptr("Miller"), emp.FamilyName)
+	assert.Equal(t, Ptr("Jr"), emp.Suffix)
+	assert.Equal(t, Ptr("Bill Miller"), emp.PrintOnCheckName)
+	assert.Equal(t, Ptr("EMP-001"), emp.EmployeeNumber)
+	assert.Equal(t, Ptr("XXX-XX-XXXX"), emp.SSN)
+	assert.Equal(t, Ptr("Male"), emp.Gender)
 
 	require.NotNil(t, emp.BirthDate)
 	assert.Equal(t, "1980-05-15", emp.BirthDate.String())
@@ -146,22 +146,22 @@ func TestEmployeeJSONDecodesV75Fields(t *testing.T) {
 	assert.Equal(t, "75.00", emp.BillRate.String())
 
 	require.NotNil(t, emp.PrimaryAddr)
-	assert.Equal(t, "45 N. Elm Street", emp.PrimaryAddr.Line1)
-	assert.Equal(t, "Middlefield", emp.PrimaryAddr.City)
+	assert.Equal(t, Ptr("45 N. Elm Street"), emp.PrimaryAddr.Line1)
+	assert.Equal(t, Ptr("Middlefield"), emp.PrimaryAddr.City)
 
-	assert.Equal(t, "abc123def456", emp.V4IDPseudonym)
+	assert.Equal(t, Ptr("abc123def456"), emp.V4IDPseudonym)
 }
 
 func TestEmployeeRequestsMarshalWritablePayloads(t *testing.T) {
 	create := Employee{
-		GivenName:  "John",
-		FamilyName: "Meuller",
-		SSN:        "444-55-6666",
+		GivenName:  Ptr("John"),
+		FamilyName: Ptr("Meuller"),
+		SSN:        Ptr("444-55-6666"),
 		PrimaryAddr: &PhysicalAddress{
-			Line1:                  "45 N. Elm Street",
-			City:                   "Middlefield",
-			CountrySubDivisionCode: "CA",
-			PostalCode:             "93242",
+			Line1:                  Ptr("45 N. Elm Street"),
+			City:                   Ptr("Middlefield"),
+			CountrySubDivisionCode: Ptr("CA"),
+			PostalCode:             Ptr("93242"),
 		},
 		PrimaryPhone: &TelephoneNumber{
 			FreeFormNumber: Ptr("408-525-1234"),

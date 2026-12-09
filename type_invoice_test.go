@@ -142,7 +142,7 @@ func TestInvoiceJSONDecodesV75Fields(t *testing.T) {
 
 	invoice := envelope.Invoice
 	assert.Equal(t, "42", invoice.ID())
-	assert.Equal(t, "INV-42", invoice.DocNumber)
+	assert.Equal(t, Ptr("INV-42"), invoice.DocNumber)
 	require.NotNil(t, invoice.TxnDate)
 	assert.Equal(t, "2026-03-10", invoice.TxnDate.String())
 	require.NotNil(t, invoice.DueDate)
@@ -150,7 +150,7 @@ func TestInvoiceJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, invoice.CustomerRef)
 	assert.Equal(t, "10", invoice.CustomerRef.Value)
 	require.NotNil(t, invoice.BillAddr)
-	assert.Equal(t, "123 Main St", invoice.BillAddr.Line1)
+	assert.Equal(t, Ptr("123 Main St"), invoice.BillAddr.Line1)
 	require.NotNil(t, invoice.BillEmail)
 	assert.Equal(t, Ptr("billing@example.com"), invoice.BillEmail.Address)
 	require.Len(t, invoice.Line, 2)
@@ -174,7 +174,7 @@ func TestInvoiceJSONDecodesV75Fields(t *testing.T) {
 
 func TestInvoiceRequestsMarshalWritablePayloads(t *testing.T) {
 	create := Invoice{
-		DocNumber: "INV-100",
+		DocNumber: Ptr("INV-100"),
 		Line: []InvoiceLine{{
 			Amount:     json.Number("25"),
 			DetailType: SalesItemLineDetailType,
@@ -215,7 +215,7 @@ func TestInvoiceServiceUpdateSparseInjectsSparseFlag(t *testing.T) {
 	invoice := Invoice{
 		IDValue:        IDValue{Id: "100"},
 		SyncTokenValue: SyncTokenValue{SyncTokenValue: "2"},
-		PrivateNote:    "updated",
+		PrivateNote:    Ptr("updated"),
 	}
 
 	_, err = client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).Invoices().UpdateSparse(context.Background(), invoice)

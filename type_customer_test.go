@@ -33,7 +33,7 @@ func TestCustomerServiceGet(t *testing.T) {
 	assert.Equal(t, "Active", cust.CDCStatus())
 	assert.Equal(t, "QBO", cust.CDCDomain())
 	assert.Equal(t, Ptr("Bill's Windsurf Shop"), cust.DisplayName)
-	assert.Equal(t, "Bill's Windsurf Shop", cust.FullyQualifiedName)
+	assert.Equal(t, Ptr("Bill's Windsurf Shop"), cust.FullyQualifiedName)
 }
 
 func TestCustomerServiceQueryUsesQueryOptions(t *testing.T) {
@@ -133,7 +133,7 @@ func TestCustomerJSONDecodesV75Fields(t *testing.T) {
 	assert.Equal(t, Ptr("Jr"), cust.Suffix)
 	assert.Equal(t, Ptr("Bill's Windsurf Shop"), cust.CompanyName)
 	assert.Equal(t, Ptr("Bill's Windsurf Shop"), cust.PrintOnCheckName)
-	assert.Equal(t, "Bill's Windsurf Shop", cust.FullyQualifiedName)
+	assert.Equal(t, Ptr("Bill's Windsurf Shop"), cust.FullyQualifiedName)
 	assert.Equal(t, 0, cust.Level)
 
 	require.NotNil(t, cust.Active)
@@ -147,7 +147,7 @@ func TestCustomerJSONDecodesV75Fields(t *testing.T) {
 
 	assert.Equal(t, "85.0", cust.Balance.String())
 	assert.Equal(t, "85.0", cust.BalanceWithJobs.String())
-	assert.Equal(t, "Print", cust.PreferredDeliveryMethod)
+	assert.Equal(t, Ptr("Print"), cust.PreferredDeliveryMethod)
 	assert.Equal(t, Ptr("Preferred customer"), cust.Notes)
 
 	require.NotNil(t, cust.PrimaryPhone)
@@ -166,11 +166,11 @@ func TestCustomerJSONDecodesV75Fields(t *testing.T) {
 	assert.Equal(t, Ptr("http://billswindsurfshop.com"), cust.WebAddr.URI)
 
 	require.NotNil(t, cust.BillAddr)
-	assert.Equal(t, "12 Ocean Dr.", cust.BillAddr.Line1)
-	assert.Equal(t, "Half Moon Bay", cust.BillAddr.City)
+	assert.Equal(t, Ptr("12 Ocean Dr."), cust.BillAddr.Line1)
+	assert.Equal(t, Ptr("Half Moon Bay"), cust.BillAddr.City)
 
 	require.NotNil(t, cust.ShipAddr)
-	assert.Equal(t, "12 Ocean Dr.", cust.ShipAddr.Line1)
+	assert.Equal(t, Ptr("12 Ocean Dr."), cust.ShipAddr.Line1)
 
 	require.NotNil(t, cust.CurrencyRef)
 	assert.Equal(t, "USD", cust.CurrencyRef.Value)

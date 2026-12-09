@@ -34,7 +34,7 @@ func TestTimeActivityServiceGet(t *testing.T) {
 	assert.Equal(t, 0, ta.Minutes)
 	assert.Equal(t, "75.00", ta.HourlyRate.String())
 	assert.Equal(t, BillableBillableStatus, ta.BillableStatus)
-	assert.Equal(t, "Development work", ta.Description)
+	assert.Equal(t, Ptr("Development work"), ta.Description)
 	require.NotNil(t, ta.TxnDate)
 	require.NotNil(t, ta.EmployeeRef)
 	assert.Equal(t, "10", ta.EmployeeRef.Value)
@@ -162,8 +162,8 @@ func TestTimeActivityJSONDecodesV75Fields(t *testing.T) {
 	assert.Equal(t, BillableBillableStatus, ta.BillableStatus)
 	require.NotNil(t, ta.Taxable)
 	assert.True(t, *ta.Taxable)
-	assert.Equal(t, "Development work", ta.Description)
-	assert.Equal(t, "WithinFrance", ta.TransactionLocationType)
+	assert.Equal(t, Ptr("Development work"), ta.Description)
+	assert.Equal(t, Ptr("WithinFrance"), ta.TransactionLocationType)
 }
 
 func TestTimeActivityRequestsMarshalWritablePayloads(t *testing.T) {

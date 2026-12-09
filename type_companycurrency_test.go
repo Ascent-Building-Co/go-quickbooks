@@ -29,8 +29,8 @@ func TestCompanyCurrencyServiceGet(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "1", cc.ID())
 	assert.Equal(t, EntityCompanyCurrency, cc.EntityName())
-	assert.Equal(t, "GBP", cc.Code)
-	assert.Equal(t, "British Pound Sterling", cc.Name)
+	assert.Equal(t, Ptr("GBP"), cc.Code)
+	assert.Equal(t, Ptr("British Pound Sterling"), cc.Name)
 	require.NotNil(t, cc.Active)
 	assert.True(t, *cc.Active)
 }
@@ -52,9 +52,9 @@ func TestCompanyCurrencyServiceListPage(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, ccs, 2)
 	assert.Equal(t, "1", ccs[0].ID())
-	assert.Equal(t, "GBP", ccs[0].Code)
+	assert.Equal(t, Ptr("GBP"), ccs[0].Code)
 	assert.Equal(t, "2", ccs[1].ID())
-	assert.Equal(t, "EUR", ccs[1].Code)
+	assert.Equal(t, Ptr("EUR"), ccs[1].Code)
 }
 
 func TestCompanyCurrencyJSONDecodesV75Fields(t *testing.T) {
@@ -80,8 +80,8 @@ func TestCompanyCurrencyJSONDecodesV75Fields(t *testing.T) {
 	cc := envelope.CompanyCurrency
 	assert.Equal(t, "3", cc.ID())
 	assert.Equal(t, "1", cc.SyncToken())
-	assert.Equal(t, "AUD", cc.Code)
-	assert.Equal(t, "Australian Dollar", cc.Name)
+	assert.Equal(t, Ptr("AUD"), cc.Code)
+	assert.Equal(t, Ptr("Australian Dollar"), cc.Name)
 	require.NotNil(t, cc.Active)
 	assert.True(t, *cc.Active)
 	require.NotNil(t, cc.MetaData)
@@ -90,7 +90,7 @@ func TestCompanyCurrencyJSONDecodesV75Fields(t *testing.T) {
 
 func TestCompanyCurrencyRequestsMarshalWritablePayloads(t *testing.T) {
 	create := CompanyCurrency{
-		Code: "GBP",
+		Code: Ptr("GBP"),
 	}
 
 	body, err := json.Marshal(create)

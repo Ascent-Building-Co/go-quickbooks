@@ -35,11 +35,11 @@ type CompanyCurrency struct {
 	CustomField []CustomField `json:"CustomField,omitempty"`
 
 	// Required
-	Code string `json:"Code,omitempty"`
+	Code *string `json:"Code,omitempty"`
 
 	// Optional
-	Name   string `json:"Name,omitempty"`
-	Active *bool  `json:"Active,omitempty"`
+	Name   *string `json:"Name,omitempty"`
+	Active *bool   `json:"Active,omitempty"`
 }
 
 func (CompanyCurrency) EntityName() EntityName {

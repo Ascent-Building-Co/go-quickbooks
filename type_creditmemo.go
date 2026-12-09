@@ -48,10 +48,10 @@ type CreditMemo struct {
 	SalesTermRef            *ReferenceType   `json:"SalesTermRef,omitempty"`
 	TotalAmt                json.Number      `json:"TotalAmt,omitempty"`
 	InvoiceRef              *ReferenceType   `json:"InvoiceRef,omitempty"`              // India locale only.
-	TransactionLocationType string           `json:"TransactionLocationType,omitempty"` // France locale only.
+	TransactionLocationType *string          `json:"TransactionLocationType,omitempty"` // France locale only.
 	ApplyTaxAfterDiscount   *bool            `json:"ApplyTaxAfterDiscount,omitempty"`
-	DocNumber               string           `json:"DocNumber,omitempty"`
-	PrivateNote             string           `json:"PrivateNote,omitempty"`
+	DocNumber               *string          `json:"DocNumber,omitempty"`
+	PrivateNote             *string          `json:"PrivateNote,omitempty"`
 	CustomerMemo            *MemoRef         `json:"CustomerMemo,omitempty"`
 	TxnTaxDetail            *TxnTaxDetail    `json:"TxnTaxDetail,omitempty"`
 	PaymentMethodRef        *ReferenceType   `json:"PaymentMethodRef,omitempty"`
@@ -81,7 +81,7 @@ type CreditMemoLine struct {
 	IDValue
 
 	LineNum               json.Number                `json:"LineNum,omitempty"`
-	Description           string                     `json:"Description,omitempty"`
+	Description           *string                    `json:"Description,omitempty"`
 	Amount                json.Number                `json:"Amount,omitempty"`
 	DetailType            LineDetailType             `json:"DetailType,omitempty"`
 	LinkedTxn             []LinkedTxn                `json:"LinkedTxn,omitempty"`

@@ -61,15 +61,15 @@ type Estimate struct {
 	LinkedTxn               []LinkedTxn           `json:"LinkedTxn,omitempty"`
 	AcceptedDate            *Date                 `json:"AcceptedDate,omitempty"`
 	ExpirationDate          *Date                 `json:"ExpirationDate,omitempty"`
-	TransactionLocationType string                `json:"TransactionLocationType,omitempty"` // France locale only.
+	TransactionLocationType *string               `json:"TransactionLocationType,omitempty"` // France locale only.
 	DueDate                 *Date                 `json:"DueDate,omitempty"`
-	DocNumber               string                `json:"DocNumber,omitempty"`
-	PrivateNote             string                `json:"PrivateNote,omitempty"`
+	DocNumber               *string               `json:"DocNumber,omitempty"`
+	PrivateNote             *string               `json:"PrivateNote,omitempty"`
 	Line                    []EstimateLine        `json:"Line,omitempty"`
 	CustomerMemo            *MemoRef              `json:"CustomerMemo,omitempty"`
 	EmailStatus             EmailStatusEnum       `json:"EmailStatus,omitempty"`
 	TxnTaxDetail            *TxnTaxDetail         `json:"TxnTaxDetail,omitempty"`
-	AcceptedBy              string                `json:"AcceptedBy,omitempty"`
+	AcceptedBy              *string               `json:"AcceptedBy,omitempty"`
 	ExchangeRate            json.Number           `json:"ExchangeRate,omitempty"`
 	ShipAddr                *PhysicalAddress      `json:"ShipAddr,omitempty"`
 	DepartmentRef           *ReferenceType        `json:"DepartmentRef,omitempty"`
@@ -96,7 +96,7 @@ type EstimateLine struct {
 	IDValue
 
 	LineNum               json.Number              `json:"LineNum,omitempty"`
-	Description           string                   `json:"Description,omitempty"`
+	Description           *string                  `json:"Description,omitempty"`
 	Amount                json.Number              `json:"Amount,omitempty"`
 	DetailType            LineDetailType           `json:"DetailType,omitempty"`
 	LinkedTxn             []LinkedTxn              `json:"LinkedTxn,omitempty"`

@@ -33,8 +33,8 @@ func TestExchangeRateServiceGet(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, EntityExchangeRate, er.EntityName())
 	assert.Equal(t, "1", er.SyncToken())
-	assert.Equal(t, "EUR", er.SourceCurrencyCode)
-	assert.Equal(t, "USD", er.TargetCurrencyCode)
+	assert.Equal(t, Ptr("EUR"), er.SourceCurrencyCode)
+	assert.Equal(t, Ptr("USD"), er.TargetCurrencyCode)
 	assert.Equal(t, "2.5", er.Rate.String())
 	require.NotNil(t, er.AsOfDate)
 	assert.Equal(t, "2015-07-07", er.AsOfDate.String())
@@ -55,7 +55,7 @@ func TestExchangeRateServiceGetWithoutDate(t *testing.T) {
 
 	er, err := client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).ExchangeRates().Get(context.Background(), "INR", nil)
 	require.NoError(t, err)
-	assert.Equal(t, "INR", er.SourceCurrencyCode)
+	assert.Equal(t, Ptr("INR"), er.SourceCurrencyCode)
 	assert.Equal(t, "65", er.Rate.String())
 }
 
@@ -75,8 +75,8 @@ func TestExchangeRateServiceListPage(t *testing.T) {
 	ers, err := client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).ExchangeRates().ListPage(context.Background(), 1, 5)
 	require.NoError(t, err)
 	require.Len(t, ers, 2)
-	assert.Equal(t, "EUR", ers[0].SourceCurrencyCode)
-	assert.Equal(t, "GBP", ers[1].SourceCurrencyCode)
+	assert.Equal(t, Ptr("EUR"), ers[0].SourceCurrencyCode)
+	assert.Equal(t, Ptr("GBP"), ers[1].SourceCurrencyCode)
 }
 
 func TestExchangeRateJSONDecodesV75Fields(t *testing.T) {
@@ -101,8 +101,8 @@ func TestExchangeRateJSONDecodesV75Fields(t *testing.T) {
 
 	er := envelope.ExchangeRate
 	assert.Equal(t, "1", er.SyncToken())
-	assert.Equal(t, "EUR", er.SourceCurrencyCode)
-	assert.Equal(t, "USD", er.TargetCurrencyCode)
+	assert.Equal(t, Ptr("EUR"), er.SourceCurrencyCode)
+	assert.Equal(t, Ptr("USD"), er.TargetCurrencyCode)
 	assert.Equal(t, "2.5", er.Rate.String())
 	require.NotNil(t, er.AsOfDate)
 	assert.Equal(t, "2015-07-07", er.AsOfDate.String())
@@ -129,15 +129,15 @@ func TestExchangeRateUpdateMarshalPayload(t *testing.T) {
 
 	rate := ExchangeRate{
 		SyncTokenValue:     SyncTokenValue{SyncTokenValue: "0"},
-		SourceCurrencyCode: "INR",
+		SourceCurrencyCode: Ptr("INR"),
 		Rate:               json.Number("7"),
 		AsOfDate:           &Date{Time: time.Date(2015, 7, 8, 0, 0, 0, 0, time.UTC)},
-		TargetCurrencyCode: "USD",
+		TargetCurrencyCode: Ptr("USD"),
 	}
 
 	result, err := client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).ExchangeRates().Update(context.Background(), rate)
 	require.NoError(t, err)
-	assert.Equal(t, "INR", result.SourceCurrencyCode)
+	assert.Equal(t, Ptr("INR"), result.SourceCurrencyCode)
 	assert.Equal(t, "7", result.Rate.String())
 
 	assert.Contains(t, string(capturedBody), `"SyncToken":"0"`)
@@ -164,7 +164,7 @@ func TestExchangeRateCDCExtraction(t *testing.T) {
 	rates, err := client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).ExchangeRates().ChangeDataCapture(context.Background(), changedSince)
 	require.NoError(t, err)
 	require.Len(t, rates, 1)
-	assert.Equal(t, "EUR", rates[0].SourceCurrencyCode)
+	assert.Equal(t, Ptr("EUR"), rates[0].SourceCurrencyCode)
 	assert.Equal(t, "2.5", rates[0].Rate.String())
 	assert.Equal(t, "QBO", rates[0].CDCDomain())
 	require.NotNil(t, rates[0].AsOfDate)

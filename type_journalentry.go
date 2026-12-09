@@ -11,7 +11,7 @@ import (
 // JournalEntryEntity identifies the customer or vendor associated with a
 // journal entry line.
 type JournalEntryEntity struct {
-	Type      string         `json:"Type,omitempty"`
+	Type      *string        `json:"Type,omitempty"`
 	EntityRef *ReferenceType `json:"EntityRef,omitempty"`
 }
 
@@ -27,7 +27,7 @@ type JournalEntryLineDetail struct {
 	TaxCodeRef      *ReferenceType      `json:"TaxCodeRef,omitempty"`
 	JournalCodeRef  *ReferenceType      `json:"JournalCodeRef,omitempty"`
 	BillableStatus  BillableStatusEnum  `json:"BillableStatus,omitempty"`
-	TaxApplicableOn string              `json:"TaxApplicableOn,omitempty"`
+	TaxApplicableOn *string             `json:"TaxApplicableOn,omitempty"`
 	TaxInclusiveAmt json.Number         `json:"TaxInclusiveAmt,omitempty"`
 
 	// Read-only: set by the server.
@@ -62,12 +62,12 @@ type JournalEntry struct {
 	GlobalTaxCalculation GlobalTaxCalculationEnum `json:"GlobalTaxCalculation,omitempty"`
 
 	// Optional
-	DocNumber               string         `json:"DocNumber,omitempty"`
-	PrivateNote             string         `json:"PrivateNote,omitempty"`
+	DocNumber               *string        `json:"DocNumber,omitempty"`
+	PrivateNote             *string        `json:"PrivateNote,omitempty"`
 	TxnDate                 *Date          `json:"TxnDate,omitempty"`
 	ExchangeRate            json.Number    `json:"ExchangeRate,omitempty"`
 	TaxRateRef              *ReferenceType `json:"TaxRateRef,omitempty"`
-	TransactionLocationType string         `json:"TransactionLocationType,omitempty"`
+	TransactionLocationType *string        `json:"TransactionLocationType,omitempty"`
 	TxnTaxDetail            *TxnTaxDetail  `json:"TxnTaxDetail,omitempty"`
 	Adjustment              *bool          `json:"Adjustment,omitempty"`
 
@@ -91,7 +91,7 @@ type JournalEntryLine struct {
 	IDValue
 
 	LineNum                json.Number             `json:"LineNum,omitempty"`
-	Description            string                  `json:"Description,omitempty"`
+	Description            *string                 `json:"Description,omitempty"`
 	Amount                 json.Number             `json:"Amount,omitempty"`
 	DetailType             LineDetailType          `json:"DetailType,omitempty"`
 	ProjectRef             *ReferenceType          `json:"ProjectRef,omitempty"`

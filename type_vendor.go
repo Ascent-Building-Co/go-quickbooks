@@ -12,10 +12,10 @@ import (
 // to a vendor. All fields are required when VendorPaymentBankDetail is present
 // in a request; BankAccountNumber is masked in responses.
 type VendorPaymentBankDetail struct {
-	BankAccountName      string `json:"BankAccountName,omitempty"`
-	BankBranchIdentifier string `json:"BankBranchIdentifier,omitempty"`
-	BankAccountNumber    string `json:"BankAccountNumber,omitempty"`
-	StatementText        string `json:"StatementText,omitempty"`
+	BankAccountName      *string `json:"BankAccountName,omitempty"`
+	BankBranchIdentifier *string `json:"BankBranchIdentifier,omitempty"`
+	BankAccountNumber    *string `json:"BankAccountNumber,omitempty"`
+	StatementText        *string `json:"StatementText,omitempty"`
 }
 
 // VendorService provides access to the Vendor-related endpoints of the
@@ -45,16 +45,16 @@ type Vendor struct {
 	MetaDataValue
 
 	// Conditionally required — DisplayName OR at least one name component required.
-	DisplayName string `json:"DisplayName,omitempty"`
-	Title       string `json:"Title,omitempty"`
-	GivenName   string `json:"GivenName,omitempty"`
-	MiddleName  string `json:"MiddleName,omitempty"`
-	Suffix      string `json:"Suffix,omitempty"`
-	FamilyName  string `json:"FamilyName,omitempty"`
+	DisplayName *string `json:"DisplayName,omitempty"`
+	Title       *string `json:"Title,omitempty"`
+	GivenName   *string `json:"GivenName,omitempty"`
+	MiddleName  *string `json:"MiddleName,omitempty"`
+	Suffix      *string `json:"Suffix,omitempty"`
+	FamilyName  *string `json:"FamilyName,omitempty"`
 
 	// Optional
-	CompanyName             string                   `json:"CompanyName,omitempty"`
-	PrintOnCheckName        string                   `json:"PrintOnCheckName,omitempty"`
+	CompanyName             *string                  `json:"CompanyName,omitempty"`
+	PrintOnCheckName        *string                  `json:"PrintOnCheckName,omitempty"`
 	Active                  *bool                    `json:"Active,omitempty"`
 	PrimaryPhone            *TelephoneNumber         `json:"PrimaryPhone,omitempty"`
 	AlternatePhone          *TelephoneNumber         `json:"AlternatePhone,omitempty"`
@@ -67,20 +67,20 @@ type Vendor struct {
 	APAccountRef            *ReferenceType           `json:"APAccountRef,omitempty"` // France locale only.
 	TermRef                 *ReferenceType           `json:"TermRef,omitempty"`
 	CurrencyRef             *ReferenceType           `json:"CurrencyRef,omitempty"`
-	AcctNum                 string                   `json:"AcctNum,omitempty"`
-	TaxIdentifier           string                   `json:"TaxIdentifier,omitempty"`
-	BusinessNumber          string                   `json:"BusinessNumber,omitempty"`      // India locale only.
-	GSTIN                   string                   `json:"GSTIN,omitempty"`               // India locale only.
-	GSTRegistrationType     string                   `json:"GSTRegistrationType,omitempty"` // India locale only.
+	AcctNum                 *string                  `json:"AcctNum,omitempty"`
+	TaxIdentifier           *string                  `json:"TaxIdentifier,omitempty"`
+	BusinessNumber          *string                  `json:"BusinessNumber,omitempty"`      // India locale only.
+	GSTIN                   *string                  `json:"GSTIN,omitempty"`               // India locale only.
+	GSTRegistrationType     *string                  `json:"GSTRegistrationType,omitempty"` // India locale only.
 	VendorPaymentBankDetail *VendorPaymentBankDetail `json:"VendorPaymentBankDetail,omitempty"`
 	Vendor1099              *bool                    `json:"Vendor1099,omitempty"`
 	T4AEligible             *bool                    `json:"T4AEligible,omitempty"`
 	T5018Eligible           *bool                    `json:"T5018Eligible,omitempty"`
 	HasTPAR                 *bool                    `json:"HasTPAR,omitempty"`
-	TaxReportingBasis       string                   `json:"TaxReportingBasis,omitempty"` // France locale only.
+	TaxReportingBasis       *string                  `json:"TaxReportingBasis,omitempty"` // France locale only.
 	CostRate                json.Number              `json:"CostRate,omitempty"`
 	BillRate                json.Number              `json:"BillRate,omitempty"`
-	Source                  string                   `json:"Source,omitempty"`
+	Source                  *string                  `json:"Source,omitempty"`
 
 	// Read-only: set by the server.
 	Balance json.Number `json:"Balance,omitempty"`

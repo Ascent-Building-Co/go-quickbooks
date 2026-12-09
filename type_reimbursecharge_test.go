@@ -116,7 +116,7 @@ func TestReimburseChargeJSONDecodesV75Fields(t *testing.T) {
 
 	assert.Equal(t, "250.00", rc.Amount.String())
 	assert.Equal(t, "1.0", rc.ExchangeRate.String())
-	assert.Equal(t, "Reimbursable expense from client visit", rc.PrivateNote)
+	assert.Equal(t, Ptr("Reimbursable expense from client visit"), rc.PrivateNote)
 	assert.Equal(t, "250.00", rc.HomeTotalAmt.String())
 
 	require.NotNil(t, rc.HasBeenInvoiced)

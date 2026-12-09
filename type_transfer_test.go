@@ -106,8 +106,8 @@ func TestTransferJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, tr.TxnDate)
 	assert.Equal(t, "2015-02-06", tr.TxnDate.String())
 
-	assert.Equal(t, "Monthly transfer", tr.PrivateNote)
-	assert.Equal(t, "WithinFrance", tr.TransactionLocationType)
+	assert.Equal(t, Ptr("Monthly transfer"), tr.PrivateNote)
+	assert.Equal(t, Ptr("WithinFrance"), tr.TransactionLocationType)
 }
 
 func TestTransferRequestsMarshalWritablePayloads(t *testing.T) {

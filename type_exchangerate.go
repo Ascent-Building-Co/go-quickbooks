@@ -37,12 +37,12 @@ type ExchangeRate struct {
 	CustomField []CustomField `json:"CustomField,omitempty"`
 
 	// Required for update
-	SourceCurrencyCode string      `json:"SourceCurrencyCode,omitempty"`
+	SourceCurrencyCode *string     `json:"SourceCurrencyCode,omitempty"`
 	AsOfDate           *Date       `json:"AsOfDate,omitempty"`
 	Rate               json.Number `json:"Rate,omitempty"`
 
 	// Optional
-	TargetCurrencyCode string `json:"TargetCurrencyCode,omitempty"`
+	TargetCurrencyCode *string `json:"TargetCurrencyCode,omitempty"`
 }
 
 func (ExchangeRate) EntityName() EntityName {

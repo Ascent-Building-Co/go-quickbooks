@@ -120,8 +120,8 @@ func TestBillPaymentJSONDecodesCheckVariant(t *testing.T) {
 
 	assert.Equal(t, "200.0", bp.TotalAmt.String())
 	assert.Equal(t, CheckBillPaymentType, bp.PayType)
-	assert.Equal(t, "Acct. 1JK90", bp.PrivateNote)
-	assert.Equal(t, "BP-236", bp.DocNumber)
+	assert.Equal(t, Ptr("Acct. 1JK90"), bp.PrivateNote)
+	assert.Equal(t, Ptr("BP-236"), bp.DocNumber)
 
 	require.NotNil(t, bp.CurrencyRef)
 	assert.Equal(t, "USD", bp.CurrencyRef.Value)
@@ -189,15 +189,15 @@ func TestBillPaymentJSONDecodesCreditCardVariant(t *testing.T) {
 	assert.Equal(t, "42", bp.CreditCardPayment.CCAccountRef.Value)
 
 	require.NotNil(t, bp.CreditCardPayment.CreditChargeInfo)
-	assert.Equal(t, "John Doe", bp.CreditCardPayment.CreditChargeInfo.NameOnAcct)
+	assert.Equal(t, Ptr("John Doe"), bp.CreditCardPayment.CreditChargeInfo.NameOnAcct)
 	assert.Equal(t, 12, bp.CreditCardPayment.CreditChargeInfo.CcExpiryMonth)
 	assert.Equal(t, 2027, bp.CreditCardPayment.CreditChargeInfo.CcExpiryYear)
-	assert.Equal(t, "Charge", bp.CreditCardPayment.CreditChargeInfo.Type)
+	assert.Equal(t, Ptr("Charge"), bp.CreditCardPayment.CreditChargeInfo.Type)
 
 	require.NotNil(t, bp.CreditCardPayment.CreditChargeResponse)
-	assert.Equal(t, "Completed", bp.CreditCardPayment.CreditChargeResponse.Status)
-	assert.Equal(t, "AUTH123", bp.CreditCardPayment.CreditChargeResponse.AuthCode)
-	assert.Equal(t, "TXN456", bp.CreditCardPayment.CreditChargeResponse.CCTransId)
+	assert.Equal(t, Ptr("Completed"), bp.CreditCardPayment.CreditChargeResponse.Status)
+	assert.Equal(t, Ptr("AUTH123"), bp.CreditCardPayment.CreditChargeResponse.AuthCode)
+	assert.Equal(t, Ptr("TXN456"), bp.CreditCardPayment.CreditChargeResponse.CCTransId)
 }
 
 func TestBillPaymentRequestsMarshalWritablePayloads(t *testing.T) {
@@ -246,7 +246,7 @@ func TestBillPaymentVoidUsesCorrectEndpoint(t *testing.T) {
 	)
 	require.NoError(t, err)
 	assert.Equal(t, "104", result.ID())
-	assert.Equal(t, "Voided", result.PrivateNote)
+	assert.Equal(t, Ptr("Voided"), result.PrivateNote)
 
 	assert.Contains(t, string(capturedBody), `"Id":"104"`)
 	assert.Contains(t, string(capturedBody), `"SyncToken":"0"`)

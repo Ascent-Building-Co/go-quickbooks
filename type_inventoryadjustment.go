@@ -39,10 +39,10 @@ type InventoryAdjustment struct {
 	AdjustAccountRef *ReferenceType            `json:"AdjustAccountRef,omitempty"`
 	Line             []InventoryAdjustmentLine `json:"Line,omitempty"`
 	TxnDate          *Date                     `json:"TxnDate,omitempty"`   // Server date is used if omitted.
-	DocNumber        string                    `json:"DocNumber,omitempty"` // Reference number for the transaction. Required for create. Example: "27".
+	DocNumber        *string                   `json:"DocNumber,omitempty"` // Reference number for the transaction. Required for create. Example: "27".
 
 	// Optional
-	PrivateNote string `json:"PrivateNote,omitempty"` // Max 4000 characters.
+	PrivateNote *string `json:"PrivateNote,omitempty"` // Max 4000 characters.
 }
 
 func (InventoryAdjustment) EntityName() EntityName {

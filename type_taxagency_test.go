@@ -29,9 +29,9 @@ func TestTaxAgencyServiceGet(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "1", ta.ID())
 	assert.Equal(t, EntityTaxAgency, ta.EntityName())
-	assert.Equal(t, "State Board of Equalization", ta.DisplayName)
-	assert.Equal(t, "CA-1234", ta.TaxRegistrationNumber)
-	assert.Equal(t, "AUTOMATED_SALES_TAX", ta.TaxAgencyConfig)
+	assert.Equal(t, Ptr("State Board of Equalization"), ta.DisplayName)
+	assert.Equal(t, Ptr("CA-1234"), ta.TaxRegistrationNumber)
+	assert.Equal(t, Ptr("AUTOMATED_SALES_TAX"), ta.TaxAgencyConfig)
 	require.NotNil(t, ta.TaxTrackedOnSales)
 	assert.True(t, *ta.TaxTrackedOnSales)
 	require.NotNil(t, ta.TaxTrackedOnPurchases)
@@ -55,9 +55,9 @@ func TestTaxAgencyServiceListPage(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, agencies, 2)
 	assert.Equal(t, "1", agencies[0].ID())
-	assert.Equal(t, "State Board of Equalization", agencies[0].DisplayName)
+	assert.Equal(t, Ptr("State Board of Equalization"), agencies[0].DisplayName)
 	assert.Equal(t, "2", agencies[1].ID())
-	assert.Equal(t, "IRS", agencies[1].DisplayName)
+	assert.Equal(t, Ptr("IRS"), agencies[1].DisplayName)
 }
 
 func TestTaxAgencyJSONDecodesV75Fields(t *testing.T) {
@@ -90,9 +90,9 @@ func TestTaxAgencyJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, ta.MetaData)
 	require.NotNil(t, ta.MetaData.CreateTime)
 
-	assert.Equal(t, "State Board of Equalization", ta.DisplayName)
-	assert.Equal(t, "CA-1234", ta.TaxRegistrationNumber)
-	assert.Equal(t, "AUTOMATED_SALES_TAX", ta.TaxAgencyConfig)
+	assert.Equal(t, Ptr("State Board of Equalization"), ta.DisplayName)
+	assert.Equal(t, Ptr("CA-1234"), ta.TaxRegistrationNumber)
+	assert.Equal(t, Ptr("AUTOMATED_SALES_TAX"), ta.TaxAgencyConfig)
 
 	require.NotNil(t, ta.TaxTrackedOnSales)
 	assert.True(t, *ta.TaxTrackedOnSales)
@@ -105,7 +105,7 @@ func TestTaxAgencyJSONDecodesV75Fields(t *testing.T) {
 
 func TestTaxAgencyRequestsMarshalWritablePayloads(t *testing.T) {
 	create := TaxAgency{
-		DisplayName: "State Board of Equalization",
+		DisplayName: Ptr("State Board of Equalization"),
 	}
 
 	body, err := json.Marshal(create)

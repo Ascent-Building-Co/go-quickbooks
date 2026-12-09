@@ -32,8 +32,8 @@ func TestPaymentMethodServiceGet(t *testing.T) {
 	assert.Equal(t, EntityPaymentMethod, pm.EntityName())
 	assert.Equal(t, "Active", pm.CDCStatus())
 	assert.Equal(t, "QBO", pm.CDCDomain())
-	assert.Equal(t, "Visa", pm.Name)
-	assert.Equal(t, "CREDIT_CARD", pm.Type)
+	assert.Equal(t, Ptr("Visa"), pm.Name)
+	assert.Equal(t, Ptr("CREDIT_CARD"), pm.Type)
 	require.NotNil(t, pm.Active)
 	assert.True(t, *pm.Active)
 }
@@ -55,9 +55,9 @@ func TestPaymentMethodServiceListPage(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, pms, 2)
 	assert.Equal(t, "1", pms[0].ID())
-	assert.Equal(t, "Cash", pms[0].Name)
+	assert.Equal(t, Ptr("Cash"), pms[0].Name)
 	assert.Equal(t, "2", pms[1].ID())
-	assert.Equal(t, "Check", pms[1].Name)
+	assert.Equal(t, Ptr("Check"), pms[1].Name)
 }
 
 func TestPaymentMethodJSONDecodesV75Fields(t *testing.T) {
@@ -91,16 +91,16 @@ func TestPaymentMethodJSONDecodesV75Fields(t *testing.T) {
 	require.NotNil(t, pm.MetaData)
 	require.NotNil(t, pm.MetaData.CreateTime)
 
-	assert.Equal(t, "Visa", pm.Name)
-	assert.Equal(t, "CREDIT_CARD", pm.Type)
+	assert.Equal(t, Ptr("Visa"), pm.Name)
+	assert.Equal(t, Ptr("CREDIT_CARD"), pm.Type)
 	require.NotNil(t, pm.Active)
 	assert.True(t, *pm.Active)
 }
 
 func TestPaymentMethodRequestsMarshalWritablePayloads(t *testing.T) {
 	create := PaymentMethod{
-		Name: "Visa",
-		Type: "CREDIT_CARD",
+		Name: Ptr("Visa"),
+		Type: Ptr("CREDIT_CARD"),
 	}
 
 	body, err := json.Marshal(create)
