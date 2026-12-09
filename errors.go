@@ -52,6 +52,16 @@ const (
 	// status 400 (seen 2026-12-07 for a customer created with a
 	// DisplayName another customer has).
 	CodeDuplicateName = "6240"
+	// CodeBusinessValidation is "A business validation error has occurred
+	// while processing your request", answered with status 400 (seen
+	// 2026-12-09 for a sparse update of an inactive customer: "You cannot
+	// modify a list element that has been deleted"). The detail says which
+	// rule; none is met by sending the request again.
+	CodeBusinessValidation = "6000"
+	// CodeHasDependents is answered with status 400 for making inactive a
+	// customer that has an active sub-customer (seen 2026-12-09: "You
+	// can't make this customer inactive because it has sub customers").
+	CodeHasDependents = "800"
 	// CodeStaleObject is "Stale Object Error", answered with status 400.
 	CodeStaleObject = "5010"
 )
@@ -135,7 +145,7 @@ func (e *APIError) HasCode(code string) bool {
 
 // refusalCodes are the fault codes that mean the request will never be
 // accepted as it is. A code is added once it has been seen to mean that.
-var refusalCodes = []string{CodeInvalidLength, CodeDuplicateName}
+var refusalCodes = []string{CodeInvalidLength, CodeDuplicateName, CodeBusinessValidation, CodeHasDependents}
 
 // Is makes errors.Is true for the kinds of fault above when the response
 // means them.

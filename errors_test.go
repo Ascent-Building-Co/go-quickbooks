@@ -94,8 +94,10 @@ func TestRateLimitErrorMessageNamesTheFaultCode(t *testing.T) {
 
 func TestRefusedFaults(t *testing.T) {
 	assert.ErrorIs(t, faultError(CodeInvalidLength), ErrRefused)
-	assert.ErrorIs(t, fmt.Errorf("update customer 11: %w", faultError("6000", CodeInvalidLength)), ErrRefused)
+	assert.ErrorIs(t, fmt.Errorf("update customer 11: %w", faultError("6190", CodeInvalidLength)), ErrRefused)
 	assert.ErrorIs(t, faultError(CodeDuplicateName), ErrRefused)
+	assert.ErrorIs(t, faultError(CodeBusinessValidation), ErrRefused)
+	assert.ErrorIs(t, faultError(CodeHasDependents), ErrRefused)
 
 	// A stale or missing object is its own kind, whatever else is said.
 	assert.NotErrorIs(t, faultError(CodeStaleObject), ErrRefused)
@@ -106,7 +108,7 @@ func TestRefusedFaults(t *testing.T) {
 	// A code not known to be a refusal is no kind: a read of a missing id
 	// answers 2010, and 6000 covers many things.
 	assert.NotErrorIs(t, faultError(CodeInvalidProperty), ErrRefused)
-	assert.NotErrorIs(t, faultError("6000"), ErrRefused)
+	assert.NotErrorIs(t, faultError("6190"), ErrRefused)
 	assert.NotErrorIs(t, &APIError{StatusCode: http.StatusBadRequest, Body: "no fault"}, ErrRefused)
 	var none *APIError
 	assert.False(t, none.Is(ErrRefused))

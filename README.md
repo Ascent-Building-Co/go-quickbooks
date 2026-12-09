@@ -246,11 +246,11 @@ case errors.Is(err, quickbooks.ErrUnauthorized):
 }
 ```
 
-`ErrRefused` is true only for the fault codes known to mean it, which so far is 2050, a text longer than its field allows. A fault with an unknown code is no kind. `ErrUnauthorized` is a response with status 401, or a token refresh the authorization server answered `invalid_grant`. The second is `ErrTokenRefused` as well, so it is tested for first; a 401 alone is not, since the access token may be the only thing wrong.
+`ErrRefused` is true only for the fault codes known to mean it, which so far are 2050 (a text longer than its field allows), 6240 (a name another object has), 6000 (a business validation error, such as an edit of an inactive customer) and 800 (making inactive a customer that has an active sub-customer). A fault with an unknown code is no kind. `ErrUnauthorized` is a response with status 401, or a token refresh the authorization server answered `invalid_grant`. The second is `ErrTokenRefused` as well, so it is tested for first; a 401 alone is not, since the access token may be the only thing wrong.
 
 A `Get` of an id QuickBooks doesn't have is `ErrNotFound`. QuickBooks answers it with fault 2010, "Request has invalid or unsupported property", not the documented 610; both are recognised there.
 
-For any other fault, `apiErr.HasCode("6000")` asks for a code, and `errors.As` gives the whole error:
+For any other fault, `apiErr.HasCode("6190")` asks for a code, and `errors.As` gives the whole error:
 
 ```go
 var apiErr *quickbooks.APIError
