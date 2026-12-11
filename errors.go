@@ -71,6 +71,12 @@ const (
 	// quantity times its rate (seen 2026-12-10 for a sparse update of an
 	// invoice).
 	CodeAmountMismatch = "6070"
+	// CodeInvalidReference is "Invalid Reference Id", answered with
+	// status 400 for a reference to something that can't be used there
+	// (seen 2026-12-11 for an invoice line whose item is a category: "An
+	// item in this transaction is set up as a category instead of a
+	// product or service").
+	CodeInvalidReference = "2500"
 	// CodeStaleObject is "Stale Object Error", answered with status 400.
 	CodeStaleObject = "5010"
 )
@@ -154,7 +160,7 @@ func (e *APIError) HasCode(code string) bool {
 
 // refusalCodes are the fault codes that mean the request will never be
 // accepted as it is. A code is added once it has been seen to mean that.
-var refusalCodes = []string{CodeInvalidLength, CodeDuplicateName, CodeBusinessValidation, CodeHasDependents, CodeNoLines, CodeAmountMismatch}
+var refusalCodes = []string{CodeInvalidLength, CodeDuplicateName, CodeBusinessValidation, CodeHasDependents, CodeNoLines, CodeAmountMismatch, CodeInvalidReference}
 
 // Is makes errors.Is true for the kinds of fault above when the response
 // means them.
