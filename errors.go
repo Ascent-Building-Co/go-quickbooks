@@ -62,6 +62,15 @@ const (
 	// customer that has an active sub-customer (seen 2026-12-09: "You
 	// can't make this customer inactive because it has sub customers").
 	CodeHasDependents = "800"
+	// CodeNoLines is "You must fill out at least one split line",
+	// answered with status 400 for a transaction sent with no line (seen
+	// 2026-12-10 for a sparse update of an invoice with an empty Line).
+	CodeNoLines = "2250"
+	// CodeAmountMismatch is "Amount is not equal to UnitPrice * Qty",
+	// answered with status 400 for a line whose amount is not its
+	// quantity times its rate (seen 2026-12-10 for a sparse update of an
+	// invoice).
+	CodeAmountMismatch = "6070"
 	// CodeStaleObject is "Stale Object Error", answered with status 400.
 	CodeStaleObject = "5010"
 )
@@ -145,7 +154,7 @@ func (e *APIError) HasCode(code string) bool {
 
 // refusalCodes are the fault codes that mean the request will never be
 // accepted as it is. A code is added once it has been seen to mean that.
-var refusalCodes = []string{CodeInvalidLength, CodeDuplicateName, CodeBusinessValidation, CodeHasDependents}
+var refusalCodes = []string{CodeInvalidLength, CodeDuplicateName, CodeBusinessValidation, CodeHasDependents, CodeNoLines, CodeAmountMismatch}
 
 // Is makes errors.Is true for the kinds of fault above when the response
 // means them.

@@ -98,6 +98,8 @@ func TestRefusedFaults(t *testing.T) {
 	assert.ErrorIs(t, faultError(CodeDuplicateName), ErrRefused)
 	assert.ErrorIs(t, faultError(CodeBusinessValidation), ErrRefused)
 	assert.ErrorIs(t, faultError(CodeHasDependents), ErrRefused)
+	assert.ErrorIs(t, faultError(CodeNoLines), ErrRefused)
+	assert.ErrorIs(t, faultError(CodeAmountMismatch), ErrRefused)
 
 	// A stale or missing object is its own kind, whatever else is said.
 	assert.NotErrorIs(t, faultError(CodeStaleObject), ErrRefused)
