@@ -4,6 +4,9 @@ import (
 	"context"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestRealmRateLimiterDelay(t *testing.T) {
@@ -40,4 +43,30 @@ func TestRealmRateLimiterDelay(t *testing.T) {
 	if d := m.Delay(RequestScope{RealmID: "realm-2", IsBatch: true}); d != 0 {
 		t.Fatalf("another realm has its own allowance, got %v", d)
 	}
+}
+
+// A wait for a token that the request's deadline can't cover is refused at
+// once, and says it is the limiter's: a caller can tell it from a failure.
+func TestAcquireThatCannotWaitSaysSo(t *testing.T) {
+	limiter, err := NewRealmRateLimiter(RateLimitConfig{GeneralPerMinute: 1, GeneralBurst: 1})
+	require.NoError(t, err)
+	scope := RequestScope{RealmID: "realm"}
+	release, err := limiter.Acquire(context.Background(), scope)
+	require.NoError(t, err)
+	release()
+
+	// The next token is a minute off, and the request has a second.
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	began := time.Now()
+	_, err = limiter.Acquire(ctx, scope)
+	assert.ErrorIs(t, err, ErrRateLimitWait)
+	assert.Less(t, time.Since(began), 500*time.Millisecond)
+
+	// A request that was ended is that, and not the limiter's refusal.
+	ended, end := context.WithCancel(context.Background())
+	end()
+	_, err = limiter.Acquire(ended, scope)
+	assert.ErrorIs(t, err, context.Canceled)
+	assert.NotErrorIs(t, err, ErrRateLimitWait)
 }

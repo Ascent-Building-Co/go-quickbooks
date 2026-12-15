@@ -9,7 +9,9 @@ import (
 	"io"
 	"net/http"
 	"slices"
+	"strconv"
 	"strings"
+	"time"
 
 	"golang.org/x/oauth2"
 )
@@ -276,6 +278,28 @@ type RateLimitError struct {
 	RealmID    string
 	RequestID  string
 	RetryAfter string
+}
+
+// Delay is how long the Retry-After header asks a caller to wait, counted
+// from now: the header holds a number of seconds or a date. ok is false
+// when the API sent none, or one that can't be read. A date already past
+// is no wait.
+func (e RateLimitError) Delay(now time.Time) (wait time.Duration, ok bool) {
+	header := strings.TrimSpace(e.RetryAfter)
+	if header == "" {
+		return 0, false
+	}
+	if seconds, err := strconv.Atoi(header); err == nil {
+		if seconds < 0 {
+			return 0, false
+		}
+		return time.Duration(seconds) * time.Second, true
+	}
+	at, err := http.ParseTime(header)
+	if err != nil {
+		return 0, false
+	}
+	return max(at.Sub(now), 0), true
 }
 
 func (e RateLimitError) Error() string {

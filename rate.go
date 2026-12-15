@@ -2,6 +2,7 @@ package quickbooks
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math"
 	"sync"
@@ -129,11 +130,11 @@ func (m *RealmRateLimiter) Acquire(ctx context.Context, scope RequestScope) (Con
 	}
 
 	if err := limiter.general.Wait(ctx); err != nil {
-		return nil, fmt.Errorf("realm general rate limiter wait error: %w", err)
+		return nil, fmt.Errorf("realm general rate limiter wait error: %w", waitError(ctx, err))
 	}
 	if scope.IsBatch {
 		if err := limiter.batch.Wait(ctx); err != nil {
-			return nil, fmt.Errorf("realm batch rate limiter wait error: %w", err)
+			return nil, fmt.Errorf("realm batch rate limiter wait error: %w", waitError(ctx, err))
 		}
 	}
 
@@ -148,6 +149,22 @@ func (m *RealmRateLimiter) Acquire(ctx context.Context, scope RequestScope) (Con
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}
+}
+
+// ErrRateLimitWait is Acquire's when the realm's allowance is spent and
+// the next token is further off than the request's deadline: the request
+// was not sent, and nothing is wrong with it. A caller that would wait
+// asks again later, as it would after a 429.
+var ErrRateLimitWait = errors.New("quickbooks: the rate limit's wait would outlast the request")
+
+// waitError is a limiter's error from Wait as a caller can tell it: the
+// request's own end is that, and anything else is the limiter refusing a
+// wait the deadline can't cover.
+func waitError(ctx context.Context, err error) error {
+	if ctx.Err() != nil || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		return err
+	}
+	return fmt.Errorf("%w: %w", ErrRateLimitWait, err)
 }
 
 // Delay returns how long until Acquire for scope would pass the realm's rate

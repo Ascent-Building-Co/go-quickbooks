@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -192,4 +193,27 @@ func countOf(s, sub string) int {
 		}
 	}
 	return n
+}
+
+// Retry-After is seconds or a date; Delay gives either as a wait from now.
+func TestRateLimitErrorDelay(t *testing.T) {
+	now := time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC)
+	for name, tc := range map[string]struct {
+		header string
+		want   time.Duration
+		ok     bool
+	}{
+		"seconds":          {"60", time.Minute, true},
+		"seconds, spaced":  {" 5 ", 5 * time.Second, true},
+		"no wait":          {"0", 0, true},
+		"a date":           {"Mon, 14 Dec 2026 12:01:30 GMT", 90 * time.Second, true},
+		"a date gone by":   {"Mon, 14 Dec 2026 11:00:00 GMT", 0, true},
+		"negative seconds": {"-3", 0, false},
+		"not said":         {"", 0, false},
+		"unreadable":       {"soon", 0, false},
+	} {
+		got, ok := RateLimitError{RetryAfter: tc.header}.Delay(now)
+		assert.Equal(t, tc.want, got, name)
+		assert.Equal(t, tc.ok, ok, name)
+	}
 }
