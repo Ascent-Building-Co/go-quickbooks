@@ -79,6 +79,13 @@ const (
 	// item in this transaction is set up as a category instead of a
 	// product or service").
 	CodeInvalidReference = "2500"
+	// CodePeriodClosed is "The account period has closed", answered with
+	// status 400 for a change to a transaction dated before the company's
+	// book closing date (seen 2026-12-15 for a sparse update of an
+	// invoice: "Txn Date=07/23/2026 is before book closing date=
+	// 08/01/2026"). It is refused until the books are opened in
+	// QuickBooks.
+	CodePeriodClosed = "6200"
 	// CodeStaleObject is "Stale Object Error", answered with status 400.
 	CodeStaleObject = "5010"
 )
@@ -162,7 +169,7 @@ func (e *APIError) HasCode(code string) bool {
 
 // refusalCodes are the fault codes that mean the request will never be
 // accepted as it is. A code is added once it has been seen to mean that.
-var refusalCodes = []string{CodeInvalidLength, CodeDuplicateName, CodeBusinessValidation, CodeHasDependents, CodeNoLines, CodeAmountMismatch, CodeInvalidReference}
+var refusalCodes = []string{CodeInvalidLength, CodeDuplicateName, CodeBusinessValidation, CodeHasDependents, CodeNoLines, CodeAmountMismatch, CodeInvalidReference, CodePeriodClosed}
 
 // Is makes errors.Is true for the kinds of fault above when the response
 // means them.
