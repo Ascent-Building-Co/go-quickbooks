@@ -441,3 +441,58 @@ func TestAttachableServiceUpdateSparseInjectsSparseFlag(t *testing.T) {
 	_, err = client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).Attachables().UpdateSparse(context.Background(), a)
 	require.NoError(t, err)
 }
+
+func TestAttachableUploadWithCarriesTheRequestID(t *testing.T) {
+	var requestID string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requestID = r.URL.Query().Get("requestid")
+		w.Header().Set("Content-Type", "application/json")
+		_, err := io.WriteString(w, `{"AttachableResponse":[{"Attachable":{"Id":"7","SyncToken":"0","FileName":"receipt.jpg"}}]}`)
+		require.NoError(t, err)
+	}))
+	defer server.Close()
+
+	client, err := NewClient(WithHTTPClient(server.Client()), WithBaseURL(server.URL+"/v3/company"))
+	require.NoError(t, err)
+
+	result, err := client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).
+		Attachables().UploadWith(context.Background(), []UploadFile{{Meta: Attachable{FileName: Ptr("receipt.jpg")}, Content: strings.NewReader("x")}},
+		WithRequestID("11111111-2222-4333-8444-555555555555"))
+	require.NoError(t, err)
+	require.Len(t, result, 1)
+	assert.Equal(t, "11111111-2222-4333-8444-555555555555", requestID)
+}
+
+// The pre-signed link is a key to the file: an error from fetching it must
+// not carry it.
+func TestAttachableFileErrorsHideTheLink(t *testing.T) {
+	dead := httptest.NewServer(http.NotFoundHandler())
+	deadURL := dead.URL
+	dead.Close()
+	for name, link := range map[string]string{"unreachable": deadURL + "/files/a.jpg?sig=SECRETSIG", "refused": "/files/gone?sig=SECRETSIG"} {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			switch {
+			case r.URL.Path == "/v3/company/123/download/10342" && strings.HasPrefix(link, "/"):
+				fmt.Fprintf(w, "http://%s%s", r.Host, link)
+			case r.URL.Path == "/v3/company/123/download/10342":
+				_, _ = io.WriteString(w, link)
+			default:
+				w.WriteHeader(http.StatusForbidden)
+			}
+		}))
+		client, err := NewClient(WithHTTPClient(server.Client()), WithBaseURL(server.URL+"/v3/company"))
+		require.NoError(t, err)
+		attachables := client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).Attachables()
+
+		_, err = attachables.StreamFile(context.Background(), "10342")
+		require.Error(t, err, name)
+		assert.NotContains(t, err.Error(), "SECRETSIG", name)
+		assert.NotContains(t, err.Error(), "/files/", name)
+
+		_, err = attachables.GetFile(context.Background(), "10342")
+		require.Error(t, err, name)
+		assert.NotContains(t, err.Error(), "SECRETSIG", name)
+		assert.NotContains(t, err.Error(), "/files/", name)
+		server.Close()
+	}
+}

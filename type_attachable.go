@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"mime/multipart"
@@ -196,23 +197,13 @@ func (s *AttachableService) Download(ctx context.Context, id string, opts ...Req
 // fetches the file from that URL using the client's HTTP transport. The
 // pre-signed URL expires after 15 minutes.
 func (s *AttachableService) GetFile(ctx context.Context, id string, opts ...RequestOption) ([]byte, error) {
-	downloadURL, err := s.Download(ctx, id, opts...)
+	body, err := s.StreamFile(ctx, id, opts...)
 	if err != nil {
 		return nil, err
 	}
+	defer body.Close()
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, downloadURL, nil)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create file request: %w", err)
-	}
-
-	resp, err := s.company.client.HTTPClient().Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("failed to fetch file: %w", err)
-	}
-	defer resp.Body.Close()
-
-	data, err := io.ReadAll(resp.Body)
+	data, err := io.ReadAll(body)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read file response: %w", err)
 	}
@@ -223,7 +214,8 @@ func (s *AttachableService) GetFile(ctx context.Context, id string, opts ...Requ
 // streaming io.ReadCloser. It first calls Download to obtain the pre-signed
 // URL, then opens a streaming connection to that URL using the client's HTTP
 // transport. The caller is responsible for closing the returned ReadCloser.
-// The pre-signed URL expires after 15 minutes.
+// The pre-signed URL expires after 15 minutes. It is a key to the file, so no
+// error returned here carries it.
 func (s *AttachableService) StreamFile(ctx context.Context, id string, opts ...RequestOption) (io.ReadCloser, error) {
 	downloadURL, err := s.Download(ctx, id, opts...)
 	if err != nil {
@@ -232,11 +224,16 @@ func (s *AttachableService) StreamFile(ctx context.Context, id string, opts ...R
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, downloadURL, nil)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create file request: %w", err)
+		return nil, errors.New("failed to create file request: the download link is not a URL")
 	}
 
 	resp, err := s.company.client.HTTPClient().Do(req)
 	if err != nil {
+		// A *url.Error prints the URL it was for: only its cause is kept.
+		var urlErr *url.Error
+		if errors.As(err, &urlErr) {
+			err = urlErr.Err
+		}
 		return nil, fmt.Errorf("failed to fetch file: %w", err)
 	}
 
@@ -280,6 +277,12 @@ var (
 // carrying the raw response, so a QBO-side rejection is never silently treated
 // as success.
 func (s *AttachableService) Upload(ctx context.Context, files ...UploadFile) ([]Attachable, error) {
+	return s.UploadWith(ctx, files)
+}
+
+// UploadWith is Upload with request options: WithRequestID sends the upload
+// under a request id, so one whose answer was lost can be asked for again.
+func (s *AttachableService) UploadWith(ctx context.Context, files []UploadFile, opts ...RequestOption) ([]Attachable, error) {
 	if len(files) == 0 {
 		return nil, fmt.Errorf("upload: no files provided")
 	}
@@ -337,7 +340,7 @@ func (s *AttachableService) Upload(ctx context.Context, files ...UploadFile) ([]
 		return nil, fmt.Errorf("upload: close multipart writer: %w", err)
 	}
 
-	raw, err := s.doMultipart(ctx, "upload", nil, &buf, mw.FormDataContentType())
+	raw, err := s.doMultipart(ctx, "upload", nil, &buf, mw.FormDataContentType(), opts...)
 	if err != nil {
 		return nil, err
 	}
