@@ -324,7 +324,7 @@ func TestAttachableUploadErrorsOnEmptyResponseEntry(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		// An entry with no Attachable (empty Id) must not be treated as success.
-		_, _ = io.WriteString(w, `{"AttachableResponse":[{"Fault":{"type":"ValidationFault","Error":[{"Message":"rejected"}]}}]}`)
+		_, _ = io.WriteString(w, `{"AttachableResponse":[{}]}`)
 	}))
 	defer server.Close()
 
@@ -495,4 +495,49 @@ func TestAttachableFileErrorsHideTheLink(t *testing.T) {
 		assert.NotContains(t, err.Error(), "/files/", name)
 		server.Close()
 	}
+}
+
+// QuickBooks reads a file's type from its own part of the upload, and
+// refuses one sent as plain bytes (fault 6041, seen in the sandbox on
+// 2026-12-16).
+func TestAttachableUploadSaysTheFilesType(t *testing.T) {
+	var partType string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, header, err := r.FormFile("file_content_01")
+		require.NoError(t, err)
+		partType = header.Header.Get("Content-Type")
+		w.Header().Set("Content-Type", "application/json")
+		_, err = io.WriteString(w, `{"AttachableResponse":[{"Attachable":{"Id":"7","SyncToken":"0","FileName":"L1.1.PDF"}}]}`)
+		require.NoError(t, err)
+	}))
+	defer server.Close()
+
+	client, err := NewClient(WithHTTPClient(server.Client()), WithBaseURL(server.URL+"/v3/company"))
+	require.NoError(t, err)
+	_, err = client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).
+		Attachables().Upload(context.Background(), UploadFile{Meta: Attachable{FileName: Ptr("L1.1.PDF")}, Content: strings.NewReader("x")})
+	require.NoError(t, err)
+	assert.Equal(t, "application/pdf", partType)
+}
+
+// An upload QuickBooks refuses is answered with status 200 and a fault in
+// place of the attachable: it is an APIError, and a refusal.
+func TestAttachableUploadFaultIsAnAPIError(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("intuit_tid", "tid-1")
+		_, err := io.WriteString(w, `{"AttachableResponse":[{"Fault":{"Error":[{"Message":"Invalid Uploaded File","Detail":"The uploaded filename or file extension is invalid.","code":"6041"}],"type":"ValidationFault"}}],"time":"2026-12-16T01:04:35.000-08:00"}`)
+		require.NoError(t, err)
+	}))
+	defer server.Close()
+
+	client, err := NewClient(WithHTTPClient(server.Client()), WithBaseURL(server.URL+"/v3/company"))
+	require.NoError(t, err)
+	_, err = client.Company("123", oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})).
+		Attachables().Upload(context.Background(), UploadFile{Meta: Attachable{FileName: Ptr("a.pdf")}, Content: strings.NewReader("x")})
+	var apiErr *APIError
+	require.ErrorAs(t, err, &apiErr)
+	assert.True(t, apiErr.HasCode(CodeInvalidUpload))
+	assert.ErrorIs(t, err, ErrRefused)
+	assert.Contains(t, err.Error(), "The uploaded filename or file extension is invalid.")
 }

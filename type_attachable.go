@@ -106,7 +106,12 @@ type attachableQueryEnvelope struct {
 // attachableUploadEnvelope decodes the upload response which wraps results in
 // an array: {"AttachableResponse":[{"Attachable":{...}}]}.
 type attachableUploadEnvelope struct {
-	AttachableResponse []attachableEnvelope `json:"AttachableResponse"`
+	AttachableResponse []struct {
+		Attachable Attachable `json:"Attachable"`
+		// Fault is there in place of the attachable for a file QuickBooks
+		// refused, in an answer with status 200.
+		Fault *Fault `json:"Fault,omitempty"`
+	} `json:"AttachableResponse"`
 }
 
 func (s *AttachableService) Get(ctx context.Context, id string, opts ...RequestOption) (*Attachable, error) {
@@ -245,6 +250,10 @@ func (s *AttachableService) StreamFile(ctx context.Context, id string, opts ...R
 	return resp.Body, nil
 }
 
+// quoteEscaper escapes a file name for a Content-Disposition header, as
+// mime/multipart does.
+var quoteEscaper = strings.NewReplacer("\\", "\\\\", `"`, "\\\"", "\r", "%0D", "\n", "%0A")
+
 // UploadFile pairs an Attachable's metadata with the file content to upload.
 // Content is streamed into the multipart request; it is read at most
 // MaxAttachmentFileSize bytes.
@@ -303,7 +312,12 @@ func (s *AttachableService) UploadWith(ctx context.Context, files []UploadFile, 
 		n := i + 1
 
 		// Part: file bytes, bounded by the per-file size limit.
-		filePart, err := mw.CreateFormFile(fmt.Sprintf("file_content_%02d", n), name)
+		// QuickBooks reads the file's type from this part, and refuses
+		// one sent as plain bytes.
+		fileHeader := make(textproto.MIMEHeader)
+		fileHeader.Set("Content-Disposition", fmt.Sprintf(`form-data; name="file_content_%02d"; filename="%s"`, n, quoteEscaper.Replace(name)))
+		fileHeader.Set("Content-Type", string(ct))
+		filePart, err := mw.CreatePart(fileHeader)
 		if err != nil {
 			return nil, fmt.Errorf("upload: create file part for %q: %w", name, err)
 		}
@@ -355,6 +369,9 @@ func (s *AttachableService) UploadWith(ctx context.Context, files []UploadFile, 
 
 	result := make([]Attachable, 0, len(out.AttachableResponse))
 	for i, entry := range out.AttachableResponse {
+		if entry.Fault != nil && len(entry.Fault.Error) > 0 {
+			return nil, &APIError{StatusCode: http.StatusOK, Body: strings.TrimSpace(string(raw)), Failure: &Failure{Fault: *entry.Fault}}
+		}
 		if entry.Attachable.Id == "" {
 			return nil, fmt.Errorf("upload: response entry %d contained no attachable (raw: %s)", i, string(raw))
 		}

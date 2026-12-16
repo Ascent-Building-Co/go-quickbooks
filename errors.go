@@ -86,6 +86,12 @@ const (
 	// 08/01/2026"). It is refused until the books are opened in
 	// QuickBooks.
 	CodePeriodClosed = "6200"
+	// CodeInvalidUpload is "Invalid Uploaded File", answered with status
+	// 200 in place of the attachable for an upload whose file QuickBooks
+	// won't take (seen 2026-12-16 for a PDF whose part of the request
+	// said it was application/octet-stream: "The uploaded filename or
+	// file extension is invalid").
+	CodeInvalidUpload = "6041"
 	// CodeStaleObject is "Stale Object Error", answered with status 400.
 	CodeStaleObject = "5010"
 )
@@ -169,7 +175,7 @@ func (e *APIError) HasCode(code string) bool {
 
 // refusalCodes are the fault codes that mean the request will never be
 // accepted as it is. A code is added once it has been seen to mean that.
-var refusalCodes = []string{CodeInvalidLength, CodeDuplicateName, CodeBusinessValidation, CodeHasDependents, CodeNoLines, CodeAmountMismatch, CodeInvalidReference, CodePeriodClosed}
+var refusalCodes = []string{CodeInvalidLength, CodeDuplicateName, CodeBusinessValidation, CodeHasDependents, CodeNoLines, CodeAmountMismatch, CodeInvalidReference, CodePeriodClosed, CodeInvalidUpload}
 
 // Is makes errors.Is true for the kinds of fault above when the response
 // means them.
